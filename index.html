@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werewolf Moderator</title>
+<meta name="claude:search" content="A moderator board for the party game Werewolf with 15 players. Deal random roles, track who is alive, run the night wake-up order, time the day discussion and count votes. Dark purple card-game look.">
+<style>
+:root{--bg:#14121c;--card:#211d2e;--line:#3a3450;--text:#eee9f7;--muted:#a59cbd;--wolf:#c0392b;--vil:#3d6fd1;--ok:#2e9e6a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;background:#1a1726;border-bottom:1px solid var(--line);padding:10px 14px;z-index:5}
+h1{font-size:18px;margin:0 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+nav button.on{background:#5b3fa8;border-color:#7b5fd0}
+.btn.red{background:var(--wolf)} .btn.green{background:var(--ok)} .btn.blue{background:var(--vil)}
+main{padding:12px;max-width:760px;margin:auto}
+section{display:none} section.on{display:block}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.row .name{flex:1;font-size:16px}
+.row.dead{opacity:.45} .row.dead .name{text-decoration:line-through}
+select,input,textarea{background:#14121c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px}
+.tag.w{background:var(--wolf)} .tag.v{background:var(--vil)}
+.stats{display:flex;gap:8px;margin:8px 0}
+.stat{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
+.stat b{display:block;font-size:24px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.step.done{opacity:.5}
+.step h3{margin:0 0 4px;font-size:16px}
+.muted{color:var(--muted);font-size:13px}
+.timer{font-size:56px;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+textarea{width:100%;min-height:200px}
+.reveal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10}
+.reveal.on{display:flex}
+.reveal div{background:var(--card);padding:30px;border-radius:16px;text-align:center;min-width:260px}
+.reveal h2{font-size:30px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🐺 Werewolf Moderator</h1>
+<nav>
+<button data-t="setup" class="on">ตั้งค่า</button>
+<button data-t="board">กระดาน</button>
+<button data-t="night">กลางคืน</button>
+<button data-t="day">กลางวัน</button>
+<button data-t="log">บันทึก</button>
+</nav>
+</header>
+<main>
+
+<section id="setup" class="on">
+<div class="stats"><div class="stat">ผู้เล่น<b id="sP">0</b></div><div class="stat">การ์ด<b id="sR">0</b></div><div class="stat">สมดุล<b id="sB">0</b></div></div>
+<h3>การ์ดในเกม <span class="muted">(แก้ชื่อ ฝ่าย คะแนน ได้)</span></h3>
+<div id="roles"></div>
+<div class="flex"><button class="btn" id="addRole">+ เพิ่มการ์ด</button></div>
+<h3>ผู้เล่น</h3>
+<div id="players"></div>
+<div class="flex"><input id="newP" placeholder="ชื่อผู้เล่นใหม่"><button class="btn" id="addP">+ เพิ่ม</button></div>
+<p class="flex"><button class="btn green" id="deal">สุ่มแจกบท</button><button class="btn" id="resetGame">เริ่มเกมใหม่</button></p>
+<p id="msg" style="font-weight:bold"></p>
+<p class="muted">หลังสุ่ม ไปแท็บกระดาน เพื่อดูหรือแก้บทของแต่ละคน กดชื่อเพื่อเปิดดูบทแบบเต็มจอ</p>
+</section>
+
+<section id="board">
+<div class="stats"><div class="stat">ยังรอด<b id="bA">0</b></div><div class="stat">หมาป่ารอด<b id="bW" style="color:#ff7a6b">0</b></div><div class="stat">ชาวบ้านรอด<b id="bV" style="color:#8fb0ff">0</b></div></div>
+<p id="dayMsg" style="font-weight:bold"></p><p id="winMsg" style="font-size:18px;font-weight:bold"></p>
+<div id="boardList"></div>
+<div class="flex"><input id="newP2" placeholder="เพิ่มชื่อผู้เล่น"><button class="btn" id="addP2">+ เพิ่มคน</button></div>
+</section>
+
+<section id="night">
+<div class="flex"><b>คืนที่ <span id="nightNo">1</span></b><button class="btn" id="nextNight">คืนถัดไป</button></div>
+<div id="steps"></div>
+</section>
+
+<section id="day">
+<div class="timer" id="time">03:00</div>
+<div class="flex" style="justify-content:center">
+<button class="btn" data-m="1">1 นาที</button><button class="btn" data-m="2">2 นาที</button><button class="btn" data-m="3">3 นาที</button><button class="btn" data-m="5">5 นาที</button>
+<button class="btn green" id="go">เริ่ม/หยุด</button>
+</div>
+<h3>โหวต</h3>
+<div id="votes"></div>
+<p class="flex"><button class="btn red" id="lynch">ประหารคนคะแนนสูงสุด</button><button class="btn" id="clearV">ล้างโหวต</button></p>
+</section>
+
+<section id="log">
+<textarea id="notes" placeholder="จดว่าใครถูกฆ่า ใครถูกปกป้อง หมอดูดูใคร..."></textarea>
+</section>
+</main>
+
+<div class="reveal" id="reveal"><div><div class="muted" id="rvName"></div><h2 id="rvRole"></h2><p id="rvTeam"></p><p class="muted" id="rvDesc"></p><button class="btn" onclick="this.closest('.reveal').classList.remove('on')">ปิด</button></div></div>
+
+<script>
+const DEF_PLAYERS=["เมธ","มาร์ช","แก๊ป","เตย","เอม","พี่แต","ป๊อป","พี่ต๊อบ","พี่ออม","พี่อ๋อง","ปลั๊ก","เบล","ชีต้า","แทน","พริมมี่"];
+const DEF_ROLES=[
+ {n:"มนุษย์หมาป่า",t:"w",v:-6,c:3,d:"ทุกคืนตื่นพร้อมหมาป่าตัวอื่น เลือกฆ่าผู้เล่น 1 คน"},
+ {n:"มนุษย์หมาป่าขาว",t:"w",v:-8,c:1,d:"ตื่นพร้อมหมาป่า (ดูความสามารถพิเศษบนการ์ด)"},
+ {n:"ผู้ต้องคำสาป",t:"v",v:-3,c:1,d:"เป็นชาวบ้าน ถ้าถูกหมาป่ากัดจะกลายเป็นหมาป่า"},
+ {n:"หมอดู",t:"v",v:7,c:1,d:"ทุกคืนเลือกดู 1 คนว่าเป็นหมาป่าหรือไม่"},
+ {n:"บอดี้การ์ด",t:"v",v:3,c:1,d:"ทุกคืนเลือกปกป้อง 1 คน ห้ามคนเดิมติดกัน"},
+ {n:"แม่มด",t:"v",v:4,c:1,d:"มียาชุบชีวิต 1 ขวด และยาพิษ 1 ขวด ทั้งเกม"},
+ {n:"นายพราน",t:"v",v:3,c:1,d:"ถ้าตาย เลือกพาผู้เล่นอีก 1 คนตายไปด้วย"},
+ {n:"เจ้าหญิง",t:"v",v:3,c:1,d:"ถ้าถูกโหวตประหาร เปิดการ์ดและไม่ตาย (ครั้งแรก)"},
+ {n:"หนุ่มน้อย",t:"v",v:3,c:1,d:"ดูความสามารถบนการ์ด"},
+ {n:"ผู้ป่วยติดเชื้อ",t:"v",v:3,c:1,d:"ดูความสามารถบนการ์ด"},
+ {n:"ชาวบ้าน",t:"v",v:1,c:3,d:"ไม่มีความสามารถพิเศษ ช่วยกันหาหมาป่า"}
+];
+const NIGHT=[
+ {k:"ทุกคน",s:"ทุกคนหลับตา",first:false},
+ {k:"มนุษย์หมาป่า",s:"หมาป่าทุกตัว (รวมหมาป่าขาว) ลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา"},
+ {k:"มนุษย์หมาป่าขาว",s:"หมาป่าขาวลืมตา ใช้ความสามารถตามการ์ด แล้วหลับตา"},
+ {k:"บอดี้การ์ด",s:"บอดี้การ์ดลืมตา เลือกปกป้อง 1 คน แล้วหลับตา"},
+ {k:"หมอดู",s:"หมอดูลืมตา ชี้ 1 คน ผู้ดำเนินเกมชูนิ้วโป้งขึ้น (ชาวบ้าน) หรือลง (หมาป่า)"},
+ {k:"แม่มด",s:"แม่มดลืมตา บอกว่าใครถูกกัด ถามว่าจะช่วยไหม จะใช้ยาพิษไหม แล้วหลับตา"},
+ {k:"ทุกคน",s:"ทุกคนลืมตา ประกาศผู้ตาย"}
+];
+let S=JSON.parse(localStorage.getItem("wwmod")||"null")||{players:DEF_PLAYERS.map(n=>({n,r:"",dead:false,v:0})),roles:DEF_ROLES,night:1,done:[],notes:""};
+const save=()=>localStorage.setItem("wwmod",JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const roleOf=n=>S.roles.find(r=>r.n===n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on");render()});
+
+function render(){
+ const total=S.roles.reduce((a,r)=>a+(+r.c||0),0),bal=S.roles.reduce((a,r)=>a+(+r.c||0)*(+r.v||0),0);
+ $("sP").textContent=S.players.length;$("sR").textContent=total;$("sB").textContent=(bal>0?"+":"")+bal;
+ $("sR").style.color=total===S.players.length?"":"#ff7a6b";
+ $("roles").innerHTML=S.roles.map((r,i)=>`<div class="row"><input style="flex:1;min-width:0" value="${esc(r.n)}" onchange="S.roles[${i}].n=this.value;save();render()">
+ <select onchange="S.roles[${i}].t=this.value;save();render()"><option value="w" ${r.t=="w"?"selected":""}>หมาป่า</option><option value="v" ${r.t=="v"?"selected":""}>ชาวบ้าน</option></select>
+ <input type="number" style="width:52px" value="${r.v}" onchange="S.roles[${i}].v=+this.value;save();render()">
+ ×<input type="number" min="0" style="width:46px" value="${r.c}" onchange="S.roles[${i}].c=+this.value;save();render()"></div>`).join("");
+ $("players").innerHTML=S.players.map((p,i)=>`<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
+ const opts=r=>`<option value="">— บท —</option>`+S.roles.filter(x=>x.c>0||x.n===r).map(x=>`<option ${x.n===r?"selected":""}>${esc(x.n)}</option>`).join("");
+ $("boardList").innerHTML=S.players.map((p,i)=>{const r=roleOf(p.r);return `<div class="row ${p.dead?"dead":""}">
+ <span class="name" onclick="show(${i})">${esc(p.n)} ${r?`<span class="tag ${r.t}">${r.t=="w"?"🐺":"🏠"}</span>`:""}</span>
+ <select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select>
+ <button class="btn ${p.dead?"green":"red"}" onclick="S.players[${i}].dead=!S.players[${i}].dead;save();render()">${p.dead?"ชุบ":"ตาย"}</button></div>`}).join("");
+ const alive=S.players.filter(p=>!p.dead),aw=alive.filter(p=>roleOf(p.r)?.t=="w").length,av=alive.length-aw;
+ $("bA").textContent=alive.length;$("bW").textContent=aw;$("bV").textContent=av;
+ $("winMsg").textContent=S.players.some(p=>p.r)?(aw===0?"🏠 ชาวบ้านชนะ!":aw>=av?"🐺 หมาป่าชนะ!":""):"";
+ $("nightNo").textContent=S.night;
+ const inGame=n=>n==="ทุกคน"||S.players.some(p=>p.r===n&&!p.dead);
+ $("steps").innerHTML=NIGHT.filter(s=>inGame(s.k)).map(s=>{const who=S.players.filter(p=>p.r===s.k).map(p=>p.n+(p.dead?" (ตาย)":"")).join(", ");const id=s.k+s.s.length;
+ return `<div class="step ${S.done.includes(id)?"done":""}" onclick="tog('${id}')"><h3>${s.k}${who?` <span class="muted">${esc(who)}</span>`:""}</h3>${s.s}</div>`}).join("");
+ $("votes").innerHTML=alive.map(p=>{const i=S.players.indexOf(p);return `<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players[${i}].v=Math.max(0,S.players[${i}].v-1);save();render()">−</button><b style="width:28px;text-align:center">${p.v}</b><button class="btn blue" onclick="S.players[${i}].v++;save();render()">+</button></div>`}).join("");
+ if(document.activeElement!==$("notes"))$("notes").value=S.notes;
+}
+function tog(id){S.done=S.done.includes(id)?S.done.filter(x=>x!==id):[...S.done,id];save();render()}
+function show(i){const p=S.players[i],r=roleOf(p.r);$("rvName").textContent=p.n;$("rvRole").textContent=r?r.n:"ยังไม่มีบท";$("rvTeam").textContent=r?(r.t=="w"?"🐺 ฝ่ายหมาป่า":"🏠 ฝ่ายชาวบ้าน"):"";$("rvDesc").textContent=r?r.d||"":"";$("reveal").classList.add("on")}
+$("addRole").onclick=()=>{S.roles.push({n:"บทใหม่",t:"v",v:0,c:1,d:""});save();render()};
+$("addP").onclick=()=>{const v=$("newP").value.trim();if(v){S.players.push({n:v,r:"",dead:false,v:0});$("newP").value="";save();render()}};
+$("addP2").onclick=()=>{const v=$("newP2").value.trim();if(v){S.players.push({n:v,r:"",dead:false,v:0});$("newP2").value="";save();render()}};
+["newP","newP2"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter")$(id==="newP"?"addP":"addP2").click()});
+$("deal").onclick=()=>{const deck=[];S.roles.forEach(r=>{for(let k=0;k<r.c;k++)deck.push(r.n)});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ S.players.forEach((p,i)=>{p.r=deck[i]||"";p.dead=false;p.v=0});S.night=1;S.done=[];save();render();$("msg").textContent=deck.length!==S.players.length?`แจกแล้ว แต่การ์ด ${deck.length} ใบ ผู้เล่น ${S.players.length} คน`:"แจกบทแล้ว ดูที่แท็บกระดาน"};
+let armed=0;$("resetGame").onclick=()=>{if(!armed){armed=1;$("msg").textContent="กดอีกครั้งเพื่อยืนยันล้างเกม";setTimeout(()=>armed=0,3000);return}{armed=0;$("msg").textContent="ล้างเกมแล้ว";S.players.forEach(p=>{p.r="";p.dead=false;p.v=0});S.night=1;S.done=[];save();render()}};
+$("nextNight").onclick=()=>{S.night++;S.done=[];S.players.forEach(p=>p.v=0);save();render()};
+$("notes").oninput=e=>{S.notes=e.target.value;save()};
+$("clearV").onclick=()=>{S.players.forEach(p=>p.v=0);save();render()};
+$("lynch").onclick=()=>{const a=S.players.filter(p=>!p.dead);const m=Math.max(0,...a.map(p=>p.v));const top=a.filter(p=>p.v===m&&m>0);
+ const dm=$("dayMsg")||{};if(top.length!==1){$("go").insertAdjacentText;document.getElementById("lynch").textContent=top.length?"เสมอ: "+top.map(p=>p.n).join(", "):"ยังไม่มีโหวต";setTimeout(()=>document.getElementById("lynch").textContent="ประหารคนคะแนนสูงสุด",2500);return}
+ {document.getElementById("lynch").textContent="ประหาร "+top[0].n+" แล้ว";setTimeout(()=>document.getElementById("lynch").textContent="ประหารคนคะแนนสูงสุด",2500);top[0].dead=true;const r=roleOf(top[0].r);S.notes+=`\nคืนที่ ${S.night} กลางวัน: ประหาร ${top[0].n} (${r?r.n:"?"})`;S.players.forEach(p=>p.v=0);save();render()}};
+let sec=180,tick=null;const fmt=()=>$("time").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sec=b.dataset.m*60;fmt()});
+$("go").onclick=()=>{if(tick){clearInterval(tick);tick=null}else tick=setInterval(()=>{if(sec>0){sec--;fmt()}else{clearInterval(tick);tick=null;$("time").textContent="หมดเวลา!"}},1000)};
+render();fmt();
+</script>
+</body>
+</html>
