@@ -57,7 +57,8 @@ textarea{width:100%;min-height:200px}
 <h3>การ์ดในเกม <span class="muted">(แก้ชื่อ ฝ่าย คะแนน ได้)</span></h3>
 <div id="roles"></div>
 <div class="flex"><button class="btn" id="addRole">+ เพิ่มการ์ด</button></div>
-<h3>ผู้เล่น</h3>
+<h3>ผู้เล่นและบท <span class="muted">(เลือกบทเองตามการ์ดที่แจกจริง หรือกดสุ่ม)</span></h3>
+<p class="muted" id="left"></p>
 <div id="players"></div>
 <div class="flex"><input id="newP" placeholder="ชื่อผู้เล่นใหม่"><button class="btn" id="addP">+ เพิ่ม</button></div>
 <p class="flex"><button class="btn green" id="deal">สุ่มแจกบท</button><button class="btn" id="resetGame">เริ่มเกมใหม่</button></p>
@@ -135,8 +136,10 @@ function render(){
  <select onchange="S.roles[${i}].t=this.value;save();render()"><option value="w" ${r.t=="w"?"selected":""}>หมาป่า</option><option value="v" ${r.t=="v"?"selected":""}>ชาวบ้าน</option></select>
  <input type="number" style="width:52px" value="${r.v}" onchange="S.roles[${i}].v=+this.value;save();render()">
  ×<input type="number" min="0" style="width:46px" value="${r.c}" onchange="S.roles[${i}].c=+this.value;save();render()"></div>`).join("");
- $("players").innerHTML=S.players.map((p,i)=>`<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
  const opts=r=>`<option value="">— บท —</option>`+S.roles.filter(x=>x.c>0||x.n===r).map(x=>`<option ${x.n===r?"selected":""}>${esc(x.n)}</option>`).join("");
+ $("players").innerHTML=S.players.map((p,i)=>`<div class="row"><span class="name">${esc(p.n)}</span><select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
+ const used={};S.players.forEach(p=>{if(p.r)used[p.r]=(used[p.r]||0)+1});
+ $("left").textContent=S.roles.filter(r=>r.c>0).map(r=>`${r.n} ${(used[r.n]||0)}/${r.c}`).join(" · ");
  $("boardList").innerHTML=S.players.map((p,i)=>{const r=roleOf(p.r);return `<div class="row ${p.dead?"dead":""}">
  <span class="name" onclick="show(${i})">${esc(p.n)} ${r?`<span class="tag ${r.t}">${r.t=="w"?"🐺":"🏠"}</span>`:""}</span>
  <select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select>
