@@ -19,10 +19,10 @@ main{padding:12px;max-width:760px;margin:auto}
 section{display:none} section.on{display:block}
 .row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
 .row .name{flex:1;font-size:16px}
-.row.dead{opacity:.45} .row.dead .name{text-decoration:line-through}
+.row.dead{opacity:.6} .tag.d{background:#555;color:#fff}
 select,input,textarea{background:#14121c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px}
 .tag{font-size:12px;padding:2px 8px;border-radius:20px}
-.tag.w{background:var(--wolf)} .tag.v{background:var(--vil)}
+.tag.w{background:var(--wolf)} .step.dead{border-color:#555} .tag.v{background:var(--vil)}
 .stats{display:flex;gap:8px;margin:8px 0}
 .stat{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
 .stat b{display:block;font-size:24px}
@@ -137,21 +137,21 @@ function render(){
  <input type="number" style="width:52px" value="${r.v}" onchange="S.roles[${i}].v=+this.value;save();render()">
  ×<input type="number" min="0" style="width:46px" value="${r.c}" onchange="S.roles[${i}].c=+this.value;save();render()"></div>`).join("");
  const opts=r=>`<option value="">— บท —</option>`+S.roles.filter(x=>x.c>0||x.n===r).map(x=>`<option ${x.n===r?"selected":""}>${esc(x.n)}</option>`).join("");
- $("players").innerHTML=S.players.map((p,i)=>`<div class="row"><span class="name">${esc(p.n)}</span><select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
+ $("players").innerHTML=S.players.map((p,i)=>`<div class="row ${p.dead?"dead":""}"><span class="name">${esc(p.n)} ${p.dead?`<span class="tag d">💀 ตาย</span>`:""}</span><select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
  const used={};S.players.forEach(p=>{if(p.r)used[p.r]=(used[p.r]||0)+1});
  $("left").textContent=S.roles.filter(r=>r.c>0).map(r=>`${r.n} ${(used[r.n]||0)}/${r.c}`).join(" · ");
  $("boardList").innerHTML=S.players.map((p,i)=>{const r=roleOf(p.r);return `<div class="row ${p.dead?"dead":""}">
- <span class="name" onclick="show(${i})">${esc(p.n)} ${r?`<span class="tag ${r.t}">${r.t=="w"?"🐺":"🏠"}</span>`:""}</span>
+ <span class="name" onclick="show(${i})">${esc(p.n)} ${r?`<span class="tag ${r.t}">${r.t=="w"?"🐺":"🏠"}</span>`:""} ${p.dead?`<span class="tag d">💀 ตาย</span>`:""}</span>
  <select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select>
  <button class="btn ${p.dead?"green":"red"}" onclick="S.players[${i}].dead=!S.players[${i}].dead;save();render()">${p.dead?"ชุบ":"ตาย"}</button></div>`}).join("");
  const alive=S.players.filter(p=>!p.dead),aw=alive.filter(p=>roleOf(p.r)?.t=="w").length,av=alive.length-aw;
  $("bA").textContent=alive.length;$("bW").textContent=aw;$("bV").textContent=av;
  $("winMsg").textContent=S.players.some(p=>p.r)?(aw===0?"🏠 ชาวบ้านชนะ!":aw>=av?"🐺 หมาป่าชนะ!":""):"";
  $("nightNo").textContent=S.night;
- const inGame=n=>n==="ทุกคน"||S.players.some(p=>p.r===n&&!p.dead);
- $("steps").innerHTML=NIGHT.filter(s=>inGame(s.k)).map(s=>{const who=S.players.filter(p=>p.r===s.k).map(p=>p.n+(p.dead?" (ตาย)":"")).join(", ");const id=s.k+s.s.length;
- return `<div class="step ${S.done.includes(id)?"done":""}" onclick="tog('${id}')"><h3>${s.k}${who?` <span class="muted">${esc(who)}</span>`:""}</h3>${s.s}</div>`}).join("");
- $("votes").innerHTML=alive.map(p=>{const i=S.players.indexOf(p);return `<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players[${i}].v=Math.max(0,S.players[${i}].v-1);save();render()">−</button><b style="width:28px;text-align:center">${p.v}</b><button class="btn blue" onclick="S.players[${i}].v++;save();render()">+</button></div>`}).join("");
+ const inGame=n=>n==="ทุกคน"||S.players.some(p=>p.r===n);const allDead=n=>n!=="ทุกคน"&&!S.players.some(p=>p.r===n&&!p.dead);
+ $("steps").innerHTML=NIGHT.filter(s=>inGame(s.k)).map(s=>{const who=S.players.filter(p=>p.r===s.k).map(p=>p.n+(p.dead?" 💀ตาย":"")).join(", ");const id=s.k+s.s.length;
+ return `<div class="step ${S.done.includes(id)||allDead(s.k)?"done":""}" onclick="tog('${id}')"><h3>${s.k}${who?` <span class="muted">${esc(who)}</span>`:""}</h3>${allDead(s.k)?'<br><span class="tag d">💀 ตายแล้ว แกล้งเรียกต่อเพื่อไม่ให้คนอื่นรู้</span> ':''}${s.s}</div>`}).join("");
+ $("votes").innerHTML=S.players.map((p,i)=>p.dead?`<div class="row dead"><span class="name">${esc(p.n)} <span class="tag d">💀 ตาย</span></span></div>`:`<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players[${i}].v=Math.max(0,S.players[${i}].v-1);save();render()">−</button><b style="width:28px;text-align:center">${p.v}</b><button class="btn blue" onclick="S.players[${i}].v++;save();render()">+</button></div>`).join("");
  if(document.activeElement!==$("notes"))$("notes").value=S.notes;
 }
 function tog(id){S.done=S.done.includes(id)?S.done.filter(x=>x!==id):[...S.done,id];save();render()}
