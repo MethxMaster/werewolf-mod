@@ -97,7 +97,7 @@ textarea{width:100%;min-height:200px}
 <div class="reveal" id="reveal"><div><div class="muted" id="rvName"></div><h2 id="rvRole"></h2><p id="rvTeam"></p><p class="muted" id="rvDesc"></p><button class="btn" onclick="this.closest('.reveal').classList.remove('on')">ปิด</button></div></div>
 
 <script>
-const DEF_PLAYERS=["เมธ","มาร์ช","แก๊ป","เตย","เอม","พี่แต","ป๊อป","พี่ต๊อบ","พี่ออม","พี่อ๋อง","ปลั๊ก","เบล","ชีต้า","แทน","พริมมี่"];
+const DEF_PLAYERS=["เมธ","มาร์ช","แก๊ป","เตย","เอม","พี่แต","ป๊อป","พี่ต๊อบ","พี่ออม","พี่อ๋อง","ปลั๊ก","เบล","ชีต้า","แทน","พริมมี่","พี่เฟิร์น","แบม"];
 const DEF_ROLES=[
  {n:"มนุษย์หมาป่า",t:"w",v:-6,c:3,d:"ทุกคืนตื่นพร้อมหมาป่าตัวอื่น เลือกฆ่าผู้เล่น 1 คน"},
  {n:"มนุษย์หมาป่าขาว",t:"w",v:-8,c:1,d:"ตื่นพร้อมหมาป่า (ดูความสามารถพิเศษบนการ์ด)"},
@@ -121,6 +121,7 @@ const NIGHT=[
  {k:"ทุกคน",s:"ทุกคนลืมตา ประกาศผู้ตาย"}
 ];
 let S=JSON.parse(localStorage.getItem("wwmod")||"null")||{players:DEF_PLAYERS.map(n=>({n,r:"",dead:false,v:0})),roles:DEF_ROLES,night:1,done:[],notes:""};
+if(!S.v||S.v<2){["พี่เฟิร์น","แบม"].forEach(n=>{if(!S.players.some(p=>p.n===n))S.players.push({n,r:"",dead:false,v:0})});S.v=2;localStorage.setItem("wwmod",JSON.stringify(S))}
 const save=()=>localStorage.setItem("wwmod",JSON.stringify(S));
 const $=id=>document.getElementById(id);
 const roleOf=n=>S.roles.find(r=>r.n===n);
