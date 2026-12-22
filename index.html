@@ -1,180 +1,320 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werewolf Moderator</title>
-<meta name="claude:search" content="A moderator board for the party game Werewolf with 15 players. Deal random roles, track who is alive, run the night wake-up order, time the day discussion and count votes. Dark purple card-game look.">
-<style>
-:root{--bg:#14121c;--card:#211d2e;--line:#3a3450;--text:#eee9f7;--muted:#a59cbd;--wolf:#c0392b;--vil:#3d6fd1;--ok:#2e9e6a}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"Sukhumvit Set","Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
-header{position:sticky;top:0;background:#1a1726;border-bottom:1px solid var(--line);padding:10px 14px;z-index:5}
-h1{font-size:18px;margin:0 0 8px}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button,.btn{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
-nav button.on{background:#5b3fa8;border-color:#7b5fd0}
-.btn.red{background:var(--wolf)} .btn.green{background:var(--ok)} .btn.blue{background:var(--vil)}
-main{padding:12px;max-width:760px;margin:auto}
-section{display:none} section.on{display:block}
-.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
-.row .name{flex:1;font-size:16px}
-.row.dead{opacity:.6} .tag.d{background:#555;color:#fff}
-select,input,textarea{background:#14121c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:15px}
-.tag{font-size:12px;padding:2px 8px;border-radius:20px}
-.tag.w{background:var(--wolf)} .step.dead{border-color:#555} .tag.v{background:var(--vil)}
-.stats{display:flex;gap:8px;margin:8px 0}
-.stat{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center;border:1px solid var(--line)}
-.stat b{display:block;font-size:24px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
-.step.done{opacity:.5}
-.step h3{margin:0 0 4px;font-size:16px}
-.muted{color:var(--muted);font-size:13px}
-.timer{font-size:56px;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
-.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-textarea{width:100%;min-height:200px}
-.reveal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10}
-.reveal.on{display:flex}
-.reveal div{background:var(--card);padding:30px;border-radius:16px;text-align:center;min-width:260px}
-.reveal h2{font-size:30px;margin:8px 0}
-</style>
-</head>
-<body>
-<header>
-<h1>🐺 Werewolf Moderator</h1>
-<nav>
-<button data-t="setup" class="on">ตั้งค่า</button>
-<button data-t="board">กระดาน</button>
-<button data-t="night">กลางคืน</button>
-<button data-t="day">กลางวัน</button>
-<button data-t="log">บันทึก</button>
-</nav>
-</header>
-<main>
+<!doctype html><html lang="th" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Werewolf Moderator · Mobile</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"><style>
+:root {
+    --bg:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --mute:#6E6E73; --blue:#0071E3;
+    --field:#F5F5F7; --track:#E8E8ED; --hair:#D2D2D7; --warn:#B25000;
+    --seg:#FFFFFF; --glass:rgba(255,255,255,.82); --tick:#C7C7CC; --hand:#1D1D1F; color-scheme:light;
+    --font:-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Sukhumvit Set", "Inter", "Noto Sans Thai", "Segoe UI Variable Display", "Segoe UI", "Leelawadee UI", Tahoma, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    --bg:#000000; --card:#1C1C1E; --ink:#F5F5F7; --mute:#98989D; --blue:#0A84FF;
+    --field:#2C2C2E; --track:#2C2C2E; --hair:#38383A; --warn:#FF9F0A;
+    --seg:#636366; --glass:rgba(28,28,30,.82); --tick:#48484A; --hand:#F5F5F7; color-scheme:dark;
+  }
 
-<section id="setup" class="on">
-<div class="stats"><div class="stat">ผู้เล่น<b id="sP">0</b></div><div class="stat">การ์ด<b id="sR">0</b></div><div class="stat">สมดุล<b id="sB">0</b></div></div>
-<h3>การ์ดในเกม <span class="muted">(แก้ชื่อ ฝ่าย คะแนน ได้)</span></h3>
-<div id="roles"></div>
-<div class="flex"><button class="btn" id="addRole">+ เพิ่มการ์ด</button></div>
-<h3>ผู้เล่นและบท <span class="muted">(เลือกบทเองตามการ์ดที่แจกจริง หรือกดสุ่ม)</span></h3>
-<p class="muted" id="left"></p>
-<div id="players"></div>
-<div class="flex"><input id="newP" placeholder="ชื่อผู้เล่นใหม่"><button class="btn" id="addP">+ เพิ่ม</button></div>
-<p class="flex"><button class="btn green" id="deal">สุ่มแจกบท</button><button class="btn" id="resetGame">เริ่มเกมใหม่</button></p>
-<p id="msg" style="font-weight:bold"></p>
-<p class="muted">หลังสุ่ม ไปแท็บกระดาน เพื่อดูหรือแก้บทของแต่ละคน กดชื่อเพื่อเปิดดูบทแบบเต็มจอ</p>
-</section>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.47 var(--font); -webkit-font-smoothing:antialiased; letter-spacing:-.01em; min-height:100dvh; }
+:focus-visible { outline:3px solid rgba(0,113,227,.45); outline-offset:2px; }
+input, select, button, textarea { font:inherit; color:inherit; letter-spacing:inherit; }
+button { border:0; cursor:pointer; }
+button:disabled { opacity:.4; cursor:default; }
+.hidden,[hidden] { display:none!important; }
+.shell,.topbar { max-width:420px; margin:0 auto; }
+.topbar { padding:16px 16px 0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 12px; }
+.tbr { width:100%; display:flex; align-items:center; justify-content:flex-end; gap:6px; }
+.ver { margin-right:auto; font-size:12px; color:var(--mute); white-space:nowrap; }
+.appname { font-weight:600; color:var(--ink); margin-right:4px; }
+.ico { width:18px; height:18px; display:block; flex:none; }
+.theme { background:transparent; color:var(--mute); border:0; border-radius:980px; padding:0; width:36px; min-height:36px; cursor:pointer; display:inline-grid; place-items:center; }
+.theme:hover { background:var(--card); color:var(--ink); }
+#headerReset { background:#FF9500; color:#fff; border:0; padding:0 12px; min-height:38px; border-radius:980px; display:inline-grid; place-items:center; box-shadow:0 2px 6px rgba(255,149,0,.35); }
+#headerReset:hover { background:#FF3B30; }
+.tabs { display:inline-grid; width:100%; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--track); border-radius:980px; padding:2px; }
+.tabs button { border:0; background:transparent; color:var(--ink); border-radius:980px; padding:6px 4px; min-height:36px; cursor:pointer; font-size:14px; white-space:nowrap; }
+.tabs button.active { background:var(--seg); font-weight:600; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+.shell { padding:12px 16px 40px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+body.night-active .shell { padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)); }
+.preview { display:none; }
+.version-banner { display:flex; align-items:center; gap:8px; min-height:44px; width:100%; background:var(--card); color:var(--ink); border:0; border-radius:12px; padding:10px 12px; font-size:13px; text-align:left; }
+.version-banner span:first-child { color:var(--mute); font-size:12px; white-space:nowrap; }
+.version-banner b { font-size:15px; font-weight:500; flex:1; line-height:1.2; }
+.version-banner span:last-child { color:var(--mute); font-size:18px; line-height:1; }
+.stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; background:var(--glass); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-radius:18px; padding:18px 16px 14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.stat { display:grid; gap:2px; color:var(--ink); min-width:0; }
+.stat .k { color:var(--mute); font-size:13px; }
+.stat strong { font-size:48px; line-height:1.05; font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.stat.wolf strong { color:#FF3B30; font-size:24px; }
+.stat.town strong { color:var(--blue); font-size:24px; }
+.stat:nth-child(2) strong { color:var(--blue); }
+.card { background:var(--card); border-radius:18px; padding:16px; min-width:0; }
+.card > * + * { margin-top:12px; }
+.grid,.stack,.setup-grid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); align-content:start; }
+.roster-setup { order:0; } .deck-setup { order:1; } .start-setup { order:2; }
+.title { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 8px; min-width:0; }
+.title h2,.title h3 { margin:0; font-size:15px; font-weight:600; }
+.muted,small { color:var(--mute); font-size:12px; }
+p.muted { margin:0 0 12px; font-size:13px; }
+.tag { display:inline-flex; align-items:center; gap:4px; border-radius:980px; background:var(--field); color:var(--mute); padding:3px 10px; font-size:12px; font-weight:500; white-space:normal; }
+.tag.green { color:#30D158; background:rgba(48,209,88,.16); }.tag.red { color:#FF3B30; background:rgba(255,59,48,.16); }.tag.blue { color:var(--blue); background:rgba(10,132,255,.16); }
+:root[data-theme="light"] .tag.green { color:#167D3C; }:root[data-theme="light"] .tag.red { color:#C62828; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--track); border-radius:10px; padding:2px; gap:2px; }
+.seg button { border:0; background:transparent; border-radius:8px; min-height:40px; padding:4px 2px; cursor:pointer; font-size:14px; font-weight:500; color:var(--ink); text-align:center; font-variant-numeric:tabular-nums; }
+.seg button.active { background:var(--seg); font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+.actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.actions button { flex:1; min-width:0; }
+button { background:var(--field); color:var(--ink); border:0; border-radius:12px; padding:10px 12px; min-height:44px; font-weight:500; cursor:pointer; }
+button.primary { background:var(--blue); color:#fff; border:0; border-radius:980px; padding:10px 18px; min-height:44px; font-weight:500; cursor:pointer; }
+button.primary:hover { filter:brightness(1.08); }
+button.quiet { background:transparent; color:var(--blue); padding:6px 4px; min-height:0; }
+button.danger { background:transparent; color:#FF3B30; border:1px solid var(--hair); border-radius:980px; }
+.full { width:100%; }
+.hero { background:var(--glass); border-radius:18px; padding:18px 16px 14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.hero-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.hero-head .tag { flex:none; }
+.hero-head .undo-inline { margin-left:auto; }
+.progress { height:4px; border-radius:2px; background:var(--track); overflow:hidden; margin:12px 0; }
+.progress span { display:block; height:100%; background:var(--blue); border-radius:2px; transition:width .3s; }
+.hero-label { font-size:13px; color:var(--mute); }
+.hero h1 { font-size:30px; line-height:1.15; font-weight:600; letter-spacing:-.03em; color:var(--blue); margin:4px 0; }
+.hero p { font-size:14px; margin:4px 0 12px; }
+.actor { display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--field); border-radius:12px; padding:10px 12px; flex-wrap:wrap; }
+.actor small { font-size:12px; }
+.actor b { font-size:14px; font-weight:600; }
+.select-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; background:var(--track); border-radius:10px; padding:2px; margin-top:8px; }
+.select-grid button { background:transparent; border:0; border-radius:8px; min-height:44px; padding:6px 4px; font-size:12px; font-weight:500; overflow-wrap:anywhere; }
+.select-grid button.selected { background:var(--seg); font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.12); color:var(--ink); }
+#nightPanel .actions { position:fixed; z-index:20; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,420px); margin:0; padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px)); background:var(--glass); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-top:.5px solid var(--hair); flex-wrap:nowrap; }
+#nightPanel .actions button { min-height:44px; }#nightPanel #back { flex:0 0 90px; border-radius:980px; }
+details.card { padding:0; }
+details.card > *:not(summary) { margin:0 16px 14px; }
+summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:48px; padding:0 16px; font-size:15px; font-weight:500; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"›"; color:var(--mute); font-size:20px; transition:transform .2s; }
+details[open] summary::after { transform:rotate(90deg); }
+summary span { font-weight:400; color:var(--mute); margin-left:6px; margin-right:auto; }
+.steps { display:grid; gap:8px; }
+.step { display:flex; gap:10px; align-items:center; color:var(--mute); font-size:14px; }
+.step i { width:26px; height:26px; border-radius:50%; background:var(--field); display:grid; place-items:center; font-style:normal; flex:none; font-variant-numeric:tabular-nums; }
+.step.now { color:var(--ink); font-weight:600; } .step.now i { background:var(--blue); color:#fff; }
+.step.done i { color:#30D158; }
+.events { display:grid; gap:10px; }
+.event { display:flex; gap:10px; align-items:flex-start; }
+.event .glyph { width:32px; height:32px; border-radius:8px; background:var(--field); display:grid; place-items:center; flex:none; }
+.event b { display:block; font-size:14px; font-weight:600; } .event small { font-size:12px; }
+.right > .card:nth-child(2) { display:none; }
+.notice { font-size:12px; color:var(--warn); margin-top:10px; padding-top:10px; border-top:.5px solid var(--hair); line-height:1.47; }
+.timer { font-size:48px; line-height:1.05; font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; text-align:center; color:var(--blue); margin:20px 0; }
+.vote-row { display:flex; gap:8px; align-items:center; margin:8px 0; background:var(--field); border-radius:12px; padding:6px 10px; }
+.vote-row b { flex:1; font-size:14px; font-weight:500; }.vote-row button { min-width:44px; background:var(--seg); border-radius:8px; padding:5px; }
+.player-list { display:grid; gap:8px; }
+.player { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; background:var(--field); border:0; border-radius:12px; padding:10px 14px; min-height:56px; cursor:pointer; }
+.player.dead { opacity:.4; }.avatar { display:grid; place-items:center; flex:none; height:30px; width:30px; background:var(--track); color:var(--mute); border-radius:8px; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+.player .name { flex:1; min-width:0; }.player .name b { display:block;font-size:15px;font-weight:600; }.player .name small { display:block;font-size:12px; }
+.player.wolf .avatar { color:#FF3B30; }
+.setup-list { display:grid; gap:8px; }
+.setting-row { display:flex; align-items:center; gap:6px; background:var(--field); border-radius:12px; padding:8px 10px; min-width:0; }
+.setting-row b { flex:1; font-size:14px; font-weight:500; min-width:0; overflow-wrap:anywhere; }
+.setting-row button { min-width:36px; min-height:36px; padding:4px; background:var(--seg); border-radius:8px; }
+.setting-row span { min-width:20px; text-align:center; font-weight:600; font-variant-numeric:tabular-nums; }
+.setting-row select,.setting-row input,input.field,.custom-input,.version-select,textarea { background:var(--field); color:var(--ink); border:0; border-radius:12px; padding:10px 12px; min-height:44px; font-size:15px; width:100%; min-width:0; }
+.setting-row select,.setting-row input { width:auto; max-width:140px; background:var(--seg); min-height:36px; padding:6px 8px;font-size:13px; }
+input.field { flex:1; min-width:0; }
+input:focus,select:focus,textarea:focus { outline:none; box-shadow:0 0 0 3px rgba(0,113,227,.35); }
+.version-card .version-select { margin:6px 0; }
+.version-card .notice { margin:10px 0 0; }
+.bulk-box { background:var(--field); border-radius:12px; padding:0; margin-top:12px; }
+.bulk-box > *:not(summary) { margin:0 12px 12px; width:calc(100% - 24px); }
+.bulk-box summary { padding:0 12px; font-size:14px; }
+.bulk-box textarea,.bulk-box input,.bulk-box select { background:var(--card); }
+.bulk-box textarea { resize:vertical; }
+.bulk-box .actions .field { background:var(--card); }
+.bulk-box small { display:block; }
+.empty-roster { padding:16px; border-radius:12px; background:var(--field); text-align:center; color:var(--mute); }
+.empty-roster b { font-weight:500; color:var(--ink); font-size:15px; }
+#rosterNotice:empty { display:none; }
+#clearRoster { font-size:13px; }
+.balance-hero { background:var(--glass); padding:14px 0 10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:12px; }
+.balance-hero small { font-size:13px; color:var(--mute); }
+.score-number { font-size:48px; line-height:1.05; font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; margin:3px 0; }
+.balance-hero .tag { justify-self:end; max-width:156px; text-align:center; }
+.score-good { color:#30D158; }.score-blue { color:var(--blue); }.score-red { color:#FF3B30; }
+:root[data-theme="light"] .score-good { color:#167D3C; }
+.builder { background:var(--field); border-radius:12px; padding:12px; }
+.builder .title .tag { background:var(--card); font-size:11px; padding:3px 7px; }
+.count-row { display:grid; grid-template-columns:minmax(0,1fr) 34px 62px 34px; gap:2px; align-items:center; }
+.count-row label { font-size:13px; color:var(--mute); }
+.count-row button { background:var(--track); min-height:44px; border-radius:8px; font-size:18px; padding:0; }
+.count-row input { background:var(--seg); border:0; border-radius:8px; padding:10px 4px; min-height:44px; width:100%; min-width:0; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; text-align:center; appearance:textfield; }
+.builder-level { margin:8px 0; }
+.builder-level button { font-size:12px; }
+.recommend-preview { display:flex; flex-wrap:wrap; gap:6px; }
+.recommend-preview .tag { background:var(--card); color:var(--ink); padding:3px 10px; font-size:12px; }
+.builder p { font-size:12px; margin:10px 0; }
+.score-input { width:54px!important; min-width:42px!important; max-width:54px!important; border-radius:8px!important; text-align:center; padding:4px!important; }
+.custom-fields { display:grid; grid-template-columns:1.2fr .9fr .9fr; gap:6px; }
+.custom-fields label { font-size:12px; color:var(--mute); }
+.custom-fields .custom-input { padding:6px; font-size:14px; margin:4px 0; }
+dialog { border:0; border-radius:18px; background:var(--card); color:var(--ink); padding:20px 16px; max-width:min(90vw,388px); }
+dialog::backdrop { background:rgba(0,0,0,.55); }
+dialog h2 { font-size:20px; margin:0; } dialog p { color:var(--mute); font-size:14px; }
+footer { font-size:11px; color:var(--mute); text-align:center; padding:4px 0 0; }
+@media(max-width:360px) { .shell{padding-inline:12px}.topbar{padding-inline:12px}.tabs button{font-size:12px}.stat strong{font-size:40px}.setting-row{padding:8px 7px}.title h2{font-size:14px} }
+@media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
 
-<section id="board">
-<div class="stats"><div class="stat">ยังรอด<b id="bA">0</b></div><div class="stat">หมาป่ารอด<b id="bW" style="color:#ff7a6b">0</b></div><div class="stat">ชาวบ้านรอด<b id="bV" style="color:#8fb0ff">0</b></div></div>
-<p id="dayMsg" style="font-weight:bold"></p><p id="winMsg" style="font-size:18px;font-weight:bold"></p>
-<div id="boardList"></div>
-<div class="flex"><input id="newP2" placeholder="เพิ่มชื่อผู้เล่น"><button class="btn" id="addP2">+ เพิ่มคน</button></div>
-</section>
-
-<section id="night">
-<div class="flex"><b>คืนที่ <span id="nightNo">1</span></b><button class="btn" id="nextNight">คืนถัดไป</button></div>
-<div id="steps"></div>
-</section>
-
-<section id="day">
-<div class="timer" id="time">03:00</div>
-<div class="flex" style="justify-content:center">
-<button class="btn" data-m="1">1 นาที</button><button class="btn" data-m="2">2 นาที</button><button class="btn" data-m="3">3 นาที</button><button class="btn" data-m="5">5 นาที</button>
-<button class="btn green" id="go">เริ่ม/หยุด</button>
-</div>
-<h3>โหวต</h3>
-<div id="votes"></div>
-<p class="flex"><button class="btn red" id="lynch">ประหารคนคะแนนสูงสุด</button><button class="btn" id="clearV">ล้างโหวต</button></p>
-</section>
-
-<section id="log">
-<textarea id="notes" placeholder="จดว่าใครถูกฆ่า ใครถูกปกป้อง หมอดูดูใคร..."></textarea>
-</section>
-</main>
-
-<div class="reveal" id="reveal"><div><div class="muted" id="rvName"></div><h2 id="rvRole"></h2><p id="rvTeam"></p><p class="muted" id="rvDesc"></p><button class="btn" onclick="this.closest('.reveal').classList.remove('on')">ปิด</button></div></div>
-
+</style></head><body>
+<header class="topbar"><div class="tbr"><span class="ver"><b class="appname">Werewolf Moderator</b> v0.6 · ต้นแบบ</span><button id="headerReset" title="เริ่มเกมใหม่โดยเก็บรายชื่อและชุดการ์ด" aria-label="เริ่มเกมใหม่"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/></svg></button><button class="theme" id="theme" type="button"></button></div><nav class="tabs" aria-label="หน้า"><button data-tab="game">คุมเกม</button><button data-tab="board">ผู้เล่น</button><button data-tab="setup" class="active">ตั้งค่า</button><button data-tab="history">ประวัติ</button></nav></header>
+<div class="shell"><div class="preview"><span>ต้นแบบสาธิต · เพิ่มรายชื่อของคุณเอง</span><span>Mobile v0.6</span></div>
+<button class="version-banner" data-tab-link="setup"><span>Game Version</span><b id="activeVersion">Ultimate Werewolf Deluxe (TH)</b><span>›</span></button><div class="stats"><div class="stat"><span class="k">ผู้เล่นทั้งหมด</span><strong id="count">15</strong></div><div class="stat"><span class="k">ยังรอด</span><strong id="alive">15</strong></div><div class="stat wolf"><span class="k">ฝ่ายหมาป่า</span><strong id="wolves">4</strong></div><div class="stat town"><span class="k">ฝ่ายชาวบ้าน</span><strong id="town">11</strong></div></div>
+<section id="board" class="hidden"><div class="stack"><div class="card"><div class="title"><h2>ผู้เล่น</h2><button class="quiet" data-undo>↶ ย้อน</button><button class="quiet" id="hideRoles">ซ่อนบท</button></div><div class="seg" style="margin-bottom:10px"><button data-filter="all" class="active">ทั้งหมด</button><button data-filter="alive">รอด</button><button data-filter="dead">ตาย</button></div><div class="player-list" id="players"></div><small style="display:block;margin-top:12px">แตะผู้เล่นเพื่อดูบทหรือแก้สถานะ</small></div></div></section>
+<section id="game"><div class="grid"><div class="stack middle"><div class="seg"><button data-phase="night" class="active">กลางคืน</button><button data-phase="day">กลางวัน</button></div><div id="nightPanel" class="card hero"><div class="hero-head"><span class="tag blue" id="round">คืนที่ 1</span><span class="muted" id="stepNo">2 / 7 ขั้นตอน</span><button class="quiet undo-inline" id="undo" aria-label="ย้อนรายการ">↶ ย้อน</button></div><div class="progress"><span id="progress" style="width:14%"></span></div><div class="hero-label">ขั้นตอนปัจจุบัน</div><h1 id="roleTitle">มนุษย์หมาป่า</h1><p id="cue">หมาป่าทุกตัวลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา</p><div class="actor"><small>บทที่ต้องปลุก</small><b id="actors">ผู้เล่น 01, 02, 03, 04</b></div><div id="targetsWrap"><p class="muted" style="margin:14px 0 4px">เลือกผู้เล่นเป้าหมาย (ถ้ามี)</p><div class="select-grid" id="targets"></div></div><div class="actions"><button id="back">ย้อนกลับ</button><button class="primary" id="next">ยืนยันและไปบทถัดไป</button></div></div>
+<div id="dayPanel" class="card hidden"><div class="title"><h2>อภิปรายกลางวัน</h2><span class="tag blue" id="dayRound">วันที่ 1</span><button class="quiet" data-undo aria-label="ย้อนรายการ">↶ ย้อน</button></div><div class="timer" id="timer">03:00</div><div class="seg" id="presets"><button data-min="1">1 นาที</button><button data-min="2">2 นาที</button><button data-min="3" class="active">3 นาที</button><button data-min="5">5 นาที</button></div><div class="actions"><button id="resetTimer">รีเซ็ต</button><button class="primary" id="startTimer">เริ่มจับเวลา</button></div><div class="title" style="margin-top:22px"><h2>โหวตประหาร</h2><span class="tag" id="totalVotes">0 โหวต</span></div><div id="votes"></div><div class="actions"><button id="clearVotes">ล้าง</button><button class="primary" id="lynch">ยืนยันผลโหวต</button></div><button class="full" style="margin-top:10px" id="nextNight">เริ่มคืนถัดไป</button></div>
+<details class="card" id="stepsCard"><summary><b>ลำดับการปลุก</b><span class="muted" id="completed">1 เสร็จแล้ว</span></summary><div class="steps" id="steps"></div></details></div>
+<div class="stack right"><div class="card"><div class="title"><h2>เหตุการณ์ล่าสุด</h2><span class="tag">ล่าสุด</span></div><div class="events" id="events"></div><button class="full quiet" style="margin-top:12px" data-tab-link="history">ดูประวัติทั้งหมด</button></div><div class="card"><div class="title"><h2>สถานะเกม</h2><span class="tag green" id="state">กำลังเล่น</span></div><p class="muted" id="statusText">แยกสถานะบทบาทออกจากปุ่มทำรายการ ช่วยลดการกดผิดระหว่างคุมเกม</p><div class="notice">ข้อมูลบทเป็นความลับสำหรับ Moderator เท่านั้น</div><button class="full" style="margin-top:12px" id="resetDemo">เริ่มต้นตัวอย่างใหม่</button></div></div>
+</div></section>
+<section id="setup" class="hidden"><div class="card version-card" style="margin-bottom:12px"><div class="title"><h2>Game Version</h2><span class="tag blue">Preset</span></div><label for="versionSelect" class="muted">เลือกชุดกติกา</label><select id="versionSelect" class="version-select"><option value="deluxe">Ultimate Werewolf Deluxe (TH)</option><option value="extreme">Ultimate Werewolf Extreme</option><option value="pact">Miller’s Hollow: The Pact</option><option value="custom">Meth’s Custom Deck</option></select><p id="versionDesc" class="muted"></p><div class="notice">ต้นแบบช่วยเลือกบทและจดขั้นตอน ยังไม่ใช่ Rule Engine เต็มรูปแบบ ต้องตรวจผลความสามารถเองตามการ์ดจริง</div></div><button class="full hidden" id="resetMobile">เริ่มต้นตัวอย่างใหม่</button><div class="setup-grid"><div class="card deck-setup"><div class="title"><h2>จัดชุดการ์ด</h2><span class="tag" id="deckCount">15 ใบ</span></div><div class="balance-hero"><div><small>Balance Score</small><div id="scoreNumber" class="score-number"></div><span id="balanceCaption" class="muted"></span></div><span id="deckMismatch" class="tag"></span></div><div class="builder"><div class="title"><h3>แนะนำชุดการ์ด</h3><span class="tag" id="deckMode"></span></div><div class="count-row"><label for="recommendN">จำนวนผู้เล่น</label><button data-nudge="-1" aria-label="ลดจำนวนคน">−</button><input id="recommendN" type="number" inputmode="numeric" min="1" max="30" value="15"><button data-nudge="1" aria-label="เพิ่มจำนวนคน">+</button></div><button id="useRosterCount" class="quiet full">ใช้จำนวนผู้เล่นจริง</button><div class="seg builder-level"><button data-level="beginner">Beginner</button><button data-level="balanced" class="active">Balanced</button><button data-level="advanced">Advanced</button></div><p id="recommendInfo" class="muted"></p><div id="recommendPreview" class="recommend-preview"></div><p id="recommendScore" class="muted"></p><button id="fitDeck" class="primary full">ใช้ชุดแนะนำ</button></div><div class="title" style="margin-top:16px"><h3>ปรับแต่งชุดการ์ด</h3><button class="quiet" id="editScores">แก้คะแนนบท</button></div><div class="setup-list" id="deck"></div><p id="balance" class="muted"></p><details class="bulk-box"><summary>+ เพิ่มบทบาท Custom</summary><label class="muted" for="customRoleName">ชื่อบทบาท</label><input id="customRoleName" class="custom-input" placeholder="ชื่อบทใหม่"><div class="custom-fields"><label>ฝ่าย<select id="customRoleTeam" class="custom-input"><option value="v">ชาวบ้าน</option><option value="w">หมาป่า</option><option value="i">อิสระ</option></select></label><label>คะแนน<input id="customRoleScore" type="number" class="custom-input" value="0"></label><label>จำนวน<input id="customRoleCount" type="number" min="0" max="30" class="custom-input" value="1"></label></div><small>กำหนดตามกติกากลุ่มเอง ความสามารถของบทใหม่ต้องคุมด้วยตนเอง</small><button class="primary full" id="addCustomRole" style="margin-top:10px">เพิ่มบทบาท</button><p class="muted" id="customNotice"></p></details></div><div class="card roster-setup"><div class="title"><h2>รายชื่อผู้เล่น</h2><span class="tag blue" id="assigned">0 คน</span></div><p class="muted">เพิ่มรายชื่อจากกลุ่มเพื่อนของคุณ ไม่ต้องใช้รายชื่อที่กำหนดไว้ล่วงหน้า</p><div class="actions"><input class="field" id="newName" placeholder="พิมพ์ชื่อผู้เล่น"><button class="primary" id="addPlayer">เพิ่ม</button></div><details class="bulk-box"><summary>เพิ่มหลายคนพร้อมกัน</summary><textarea id="bulkNames" rows="4" placeholder="ใส่ชื่อหนึ่งคนต่อบรรทัด หรือคั่นด้วย ,"></textarea><button id="addBulk" class="full primary">เพิ่มรายชื่อทั้งหมด</button></details><details class="bulk-box"><summary>กลุ่มเพื่อนที่บันทึกไว้</summary><label class="muted" for="groupSelect">เลือกกลุ่ม</label><select id="groupSelect" class="version-select"><option value="">เลือกกลุ่มที่บันทึกไว้</option></select><div class="actions"><button id="loadGroup">ใช้รายชื่อกลุ่มนี้</button><button id="deleteGroup" class="danger">ลบกลุ่ม</button></div><div class="actions"><input class="field" id="groupName" placeholder="ตั้งชื่อกลุ่มใหม่"><button id="saveGroup" class="primary">บันทึกกลุ่ม</button></div><small>เก็บชื่อในเบราว์เซอร์เครื่องนี้เท่านั้น</small></details><p id="rosterNotice" aria-live="polite" class="muted"></p><div class="setup-list" id="setupPlayers"></div><button id="clearRoster" class="full danger">ล้างรายชื่อปัจจุบัน</button></div><div class="card start-setup"><div class="title"><h2>เริ่มเกม</h2><span class="tag" id="readyCount"></span></div><p id="setupWarning"></p><div class="actions"><button id="deal">สุ่มแจกบท</button><button class="primary" id="play">เริ่มคุมเกม</button></div></div></div></section>
+<section id="history" class="hidden"><div class="card" style="max-width:760px;margin:auto"><div class="title"><h2>ประวัติเกม</h2><button id="export">Export JSON</button></div><p class="muted">บันทึกเหตุการณ์จากการแตะในต้นแบบนี้ พร้อมคืนและเฟส</p><div class="events" id="historyEvents"></div></div></section>
+<footer>ต้นแบบ Werewolf Moderator · ยังไม่ใช่ Rule Engine เต็มรูปแบบ</footer></div>
+<dialog id="detail"><h2 id="detailName"></h2><p id="detailRole"></p><div class="actions"><button onclick="document.querySelector('#detail').close()">ปิด</button><button id="toggleDead" class="danger">เปลี่ยนสถานะ</button></div></dialog>
 <script>
-const DEF_PLAYERS=["เมธ","มาร์ช","แก๊ป","เตย","เอม","พี่แต","ป๊อป","พี่ต๊อบ","พี่ออม","พี่อ๋อง","ปลั๊ก","เบล","ชีต้า","แทน","พริมมี่","พี่เฟิร์น","แบม"];
-const DEF_ROLES=[
- {n:"มนุษย์หมาป่า",t:"w",v:-6,c:3,d:"ทุกคืนตื่นพร้อมหมาป่าตัวอื่น เลือกฆ่าผู้เล่น 1 คน"},
- {n:"มนุษย์หมาป่าขาว",t:"w",v:-8,c:1,d:"ตื่นพร้อมหมาป่า (ดูความสามารถพิเศษบนการ์ด)"},
- {n:"ผู้ต้องคำสาป",t:"v",v:-3,c:1,d:"เป็นชาวบ้าน ถ้าถูกหมาป่ากัดจะกลายเป็นหมาป่า"},
- {n:"หมอดู",t:"v",v:7,c:1,d:"ทุกคืนเลือกดู 1 คนว่าเป็นหมาป่าหรือไม่"},
- {n:"บอดี้การ์ด",t:"v",v:3,c:1,d:"ทุกคืนเลือกปกป้อง 1 คน ห้ามคนเดิมติดกัน"},
- {n:"แม่มด",t:"v",v:4,c:1,d:"มียาชุบชีวิต 1 ขวด และยาพิษ 1 ขวด ทั้งเกม"},
- {n:"นายพราน",t:"v",v:3,c:1,d:"ถ้าตาย เลือกพาผู้เล่นอีก 1 คนตายไปด้วย"},
- {n:"เจ้าหญิง",t:"v",v:3,c:1,d:"ถ้าถูกโหวตประหาร เปิดการ์ดและไม่ตาย (ครั้งแรก)"},
- {n:"หนุ่มน้อย",t:"v",v:3,c:1,d:"ดูความสามารถบนการ์ด"},
- {n:"ผู้ป่วยติดเชื้อ",t:"v",v:3,c:1,d:"ดูความสามารถบนการ์ด"},
- {n:"ชาวบ้าน",t:"v",v:1,c:3,d:"ไม่มีความสามารถพิเศษ ช่วยกันหาหมาป่า"}
-];
-const NIGHT=[
- {k:"ทุกคน",s:"ทุกคนหลับตา",first:false},
- {k:"มนุษย์หมาป่า",s:"หมาป่าทุกตัว (รวมหมาป่าขาว) ลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา"},
- {k:"มนุษย์หมาป่าขาว",s:"หมาป่าขาวลืมตา ใช้ความสามารถตามการ์ด แล้วหลับตา"},
- {k:"บอดี้การ์ด",s:"บอดี้การ์ดลืมตา เลือกปกป้อง 1 คน แล้วหลับตา"},
- {k:"หมอดู",s:"หมอดูลืมตา ชี้ 1 คน ผู้ดำเนินเกมชูนิ้วโป้งขึ้น (ชาวบ้าน) หรือลง (หมาป่า)"},
- {k:"แม่มด",s:"แม่มดลืมตา บอกว่าใครถูกกัด ถามว่าจะช่วยไหม จะใช้ยาพิษไหม แล้วหลับตา"},
- {k:"ทุกคน",s:"ทุกคนลืมตา ประกาศผู้ตาย"}
-];
-let S=JSON.parse(localStorage.getItem("wwmod")||"null")||{players:DEF_PLAYERS.map(n=>({n,r:"",dead:false,v:0})),roles:DEF_ROLES,night:1,done:[],notes:""};
-if(!S.v||S.v<2){["พี่เฟิร์น","แบม"].forEach(n=>{if(!S.players.some(p=>p.n===n))S.players.push({n,r:"",dead:false,v:0})});S.v=2;localStorage.setItem("wwmod",JSON.stringify(S))}
-const save=()=>localStorage.setItem("wwmod",JSON.stringify(S));
 const $=id=>document.getElementById(id);
-const roleOf=n=>S.roles.find(r=>r.n===n);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(x=>x.classList.remove("on"));b.classList.add("on");$(b.dataset.t).classList.add("on");render()});
-
-function render(){
- const total=S.roles.reduce((a,r)=>a+(+r.c||0),0),bal=S.roles.reduce((a,r)=>a+(+r.c||0)*(+r.v||0),0);
- $("sP").textContent=S.players.length;$("sR").textContent=total;$("sB").textContent=(bal>0?"+":"")+bal;
- $("sR").style.color=total===S.players.length?"":"#ff7a6b";
- $("roles").innerHTML=S.roles.map((r,i)=>`<div class="row"><input style="flex:1;min-width:0" value="${esc(r.n)}" onchange="S.roles[${i}].n=this.value;save();render()">
- <select onchange="S.roles[${i}].t=this.value;save();render()"><option value="w" ${r.t=="w"?"selected":""}>หมาป่า</option><option value="v" ${r.t=="v"?"selected":""}>ชาวบ้าน</option></select>
- <input type="number" style="width:52px" value="${r.v}" onchange="S.roles[${i}].v=+this.value;save();render()">
- ×<input type="number" min="0" style="width:46px" value="${r.c}" onchange="S.roles[${i}].c=+this.value;save();render()"></div>`).join("");
- const opts=r=>`<option value="">— บท —</option>`+S.roles.filter(x=>x.c>0||x.n===r).map(x=>`<option ${x.n===r?"selected":""}>${esc(x.n)}</option>`).join("");
- $("players").innerHTML=S.players.map((p,i)=>`<div class="row ${p.dead?"dead":""}"><span class="name">${esc(p.n)} ${p.dead?`<span class="tag d">💀 ตาย</span>`:""}</span><select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select><button class="btn" onclick="S.players.splice(${i},1);save();render()">ลบ</button></div>`).join("");
- const used={};S.players.forEach(p=>{if(p.r)used[p.r]=(used[p.r]||0)+1});
- $("left").textContent=S.roles.filter(r=>r.c>0).map(r=>`${r.n} ${(used[r.n]||0)}/${r.c}`).join(" · ");
- $("boardList").innerHTML=S.players.map((p,i)=>{const r=roleOf(p.r);return `<div class="row ${p.dead?"dead":""}">
- <span class="name" onclick="show(${i})">${esc(p.n)} ${r?`<span class="tag ${r.t}">${r.t=="w"?"🐺":"🏠"}</span>`:""} ${p.dead?`<span class="tag d">💀 ตาย</span>`:""}</span>
- <select onchange="S.players[${i}].r=this.value;save();render()">${opts(p.r)}</select>
- <button class="btn ${p.dead?"green":"red"}" onclick="S.players[${i}].dead=!S.players[${i}].dead;save();render()">${p.dead?"ชุบ":"ตาย"}</button></div>`}).join("");
- const alive=S.players.filter(p=>!p.dead),aw=alive.filter(p=>roleOf(p.r)?.t=="w").length,av=alive.length-aw;
- $("bA").textContent=alive.length;$("bW").textContent=aw;$("bV").textContent=av;
- $("winMsg").textContent=S.players.some(p=>p.r)?(aw===0?"🏠 ชาวบ้านชนะ!":aw>=av?"🐺 หมาป่าชนะ!":""):"";
- $("nightNo").textContent=S.night;
- const inGame=n=>n==="ทุกคน"||S.players.some(p=>p.r===n);const allDead=n=>n!=="ทุกคน"&&!S.players.some(p=>p.r===n&&!p.dead);
- $("steps").innerHTML=NIGHT.filter(s=>inGame(s.k)).map(s=>{const who=S.players.filter(p=>p.r===s.k).map(p=>p.n+(p.dead?" 💀ตาย":"")).join(", ");const id=s.k+s.s.length;
- return `<div class="step ${S.done.includes(id)||allDead(s.k)?"done":""}" onclick="tog('${id}')"><h3>${s.k}${who?` <span class="muted">${esc(who)}</span>`:""}</h3>${allDead(s.k)?'<br><span class="tag d">💀 ตายแล้ว แกล้งเรียกต่อเพื่อไม่ให้คนอื่นรู้</span> ':''}${s.s}</div>`}).join("");
- $("votes").innerHTML=S.players.map((p,i)=>p.dead?`<div class="row dead"><span class="name">${esc(p.n)} <span class="tag d">💀 ตาย</span></span></div>`:`<div class="row"><span class="name">${esc(p.n)}</span><button class="btn" onclick="S.players[${i}].v=Math.max(0,S.players[${i}].v-1);save();render()">−</button><b style="width:28px;text-align:center">${p.v}</b><button class="btn blue" onclick="S.players[${i}].v++;save();render()">+</button></div>`).join("");
- if(document.activeElement!==$("notes"))$("notes").value=S.notes;
+const baseDeck=[['มนุษย์หมาป่า','w',-6,3],['มนุษย์หมาป่าขาว','w',-8,1],['ผู้ต้องคำสาป','v',-3,1],['หมอดู','v',7,1],['บอดี้การ์ด','v',3,1],['แม่มด','v',4,1],['นายพราน','v',3,1],['เจ้าหญิง','v',3,1],['หนุ่มน้อย','v',3,1],['ผู้ป่วยติดเชื้อ','v',3,1],['ชาวบ้าน','v',1,3]];
+const oldSteps=[['ทุกคน','ทุกคนหลับตา'],['มนุษย์หมาป่า','หมาป่าทุกตัวลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา'],['มนุษย์หมาป่าขาว','หมาป่าขาวลืมตา ใช้ความสามารถตามการ์ด'],['บอดี้การ์ด','บอดี้การ์ดลืมตา เลือกปกป้อง 1 คน'],['หมอดู','หมอดูลืมตา เลือกดูผู้เล่น 1 คน'],['แม่มด','แม่มดลืมตา เลือกช่วยชีวิตหรือใช้ยาพิษตามกติกา'],['ทุกคน','ทุกคนลืมตา ประกาศผู้ตาย']];
+let deck,players,events,step,round,phase,target,showRoles,filter,activeTab,undoStack,seconds,tick,detailIndex,nightSteps=[];
+let gameStarted=false,groups=Object.create(null);
+let recommendN=15,recommendLevel='balanced',manualN=false,editScores=false;
+function actualCount(){return players.length}
+function scoreOf(a){return a.reduce((sum,r)=>sum+r[2]*r[3],0)}
+function signed(n){return (n>0?'+':'')+n}
+function readDeckFor(v){try{const all=JSON.parse(localStorage.getItem('ww-roledecks-v5')||'{}');const a=all[v];if(Array.isArray(a)&&a.length&&a.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&['v','w','i'].includes(r[1])&&Number.isFinite(r[2])&&Number.isInteger(r[3])&&r[3]>=0&&r[3]<=75))return a}catch(e){}return structuredClone(presets[v].deck)}
+function rememberDeck(){try{const all=JSON.parse(localStorage.getItem('ww-roledecks-v5')||'{}')||{};all[selectedVersion]=deck;localStorage.setItem('ww-roledecks-v5',JSON.stringify(all))}catch(e){}}
+function basicWolves(n){return n<=8?1:n<=11?2:n<=15?3:Math.max(3,Math.round(n/5))}
+function getRecommendation(n,level){
+ const d=structuredClone(deck).map(r=>[r[0],r[1],r[2],0,...r.slice(4)]),idx=x=>d.findIndex(r=>r[0]===x);
+ const kW=idx('มนุษย์หมาป่า'),kS=idx('หมอดู'),kV=idx('ชาวบ้าน');
+ if(kW<0||kS<0||kV<0)return null;
+ if(n<5){d[kV][3]=n;return {cards:d,description:'ผู้เล่น 1–4 คน: ไม่แนะนำเกม Werewolf มาตรฐาน ชุดตั้งต้นนี้มีแต่ชาวบ้านสำหรับจัด Custom เอง ไม่ใช่ชุดพร้อมเล่น',warning:true}}
+ const w=basicWolves(n);d[kW][3]=w;d[kS][3]=1;d[kV][3]=n-w-1;
+ const isBasic=level==='beginner';
+ if(isBasic)return {cards:d,description:n>=6&&n<=15&&selectedVersion!=='pact'?'สัดส่วนมือใหม่อ้างอิงคู่มือ Ultimate Werewolf (6–15 คน)':'ชุดพื้นฐานแนะนำเบื้องต้น ไม่ใช่สูตรทางการของทุกเวอร์ชัน'};
+ const choices=selectedVersion==='pact'?['บอดี้การ์ด (Defender)','นายพราน','แม่มด','ผู้อาวุโส','คิวปิด','เด็กป่า','เด็กหญิง']:level==='balanced'?['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง']:['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง','คิวปิด','เมสัน','ผู้ช่วยหมอดู','ลูกหมาป่า (Wolf Cub)','มนุษย์หมาป่าขาว'];
+ const list=[...new Set(choices)].map(x=>idx(x)).filter(i=>i>=0);
+ const minimumPlain=Math.max(2,Math.ceil(n*(level==='balanced'?.32:.22)));
+ const target=Math.max(0,Math.min(n-w-1-minimumPlain,level==='balanced'?Math.max(1,Math.round(n/4)):Math.max(2,Math.round(n*.48))));
+ let best=structuredClone(d),bestCost=Infinity;
+ for(let mask=0;mask<(1<<list.length);mask++){
+  const cand=structuredClone(d);let specials=0,legal=true;
+  for(let j=0;j<list.length;j++)if(mask&(1<<j)){
+   const i=list[j],r=cand[i],ct=r[0]==='เมสัน'?2:1;
+   if(r[1]==='w'){if(cand[kW][3]<2){legal=false;break}cand[kW][3]--;r[3]=1;specials++}
+   else{cand[kV][3]-=ct;r[3]=ct;specials+=ct}
+  }
+  if(!legal||cand[kV][3]<minimumPlain||specials>target+1)continue;
+  const score=Math.abs(scoreOf(cand));
+  const cost=Math.abs(specials-target)*3+(selectedVersion==='pact'?0:score*2)+mask*.0000001;
+  if(cost<bestCost){best=cand;bestCost=cost}
+ }
+ return {cards:best,description:selectedVersion==='pact'?'ชุดทดลองตามจำนวนคนและบทใน The Pact (ไม่มีคะแนนสมดุลทางการ)':'ชุดแนะนำโดยประมาณ เลือกบทที่เหมาะกับขนาดวงและพยายามให้คะแนนเข้าใกล้ 0 ไม่ใช่การการันตีอัตราชนะ'};
 }
-function tog(id){S.done=S.done.includes(id)?S.done.filter(x=>x!==id):[...S.done,id];save();render()}
-function show(i){const p=S.players[i],r=roleOf(p.r);$("rvName").textContent=p.n;$("rvRole").textContent=r?r.n:"ยังไม่มีบท";$("rvTeam").textContent=r?(r.t=="w"?"🐺 ฝ่ายหมาป่า":"🏠 ฝ่ายชาวบ้าน"):"";$("rvDesc").textContent=r?r.d||"":"";$("reveal").classList.add("on")}
-$("addRole").onclick=()=>{S.roles.push({n:"บทใหม่",t:"v",v:0,c:1,d:""});save();render()};
-$("addP").onclick=()=>{const v=$("newP").value.trim();if(v){S.players.push({n:v,r:"",dead:false,v:0});$("newP").value="";save();render()}};
-$("addP2").onclick=()=>{const v=$("newP2").value.trim();if(v){S.players.push({n:v,r:"",dead:false,v:0});$("newP2").value="";save();render()}};
-["newP","newP2"].forEach(id=>$(id).onkeydown=e=>{if(e.key==="Enter")$(id==="newP"?"addP":"addP2").click()});
-$("deal").onclick=()=>{const deck=[];S.roles.forEach(r=>{for(let k=0;k<r.c;k++)deck.push(r.n)});
- for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- S.players.forEach((p,i)=>{p.r=deck[i]||"";p.dead=false;p.v=0});S.night=1;S.done=[];save();render();$("msg").textContent=deck.length!==S.players.length?`แจกแล้ว แต่การ์ด ${deck.length} ใบ ผู้เล่น ${S.players.length} คน`:"แจกบทแล้ว ดูที่แท็บกระดาน"};
-let armed=0;$("resetGame").onclick=()=>{if(!armed){armed=1;$("msg").textContent="กดอีกครั้งเพื่อยืนยันล้างเกม";setTimeout(()=>armed=0,3000);return}{armed=0;$("msg").textContent="ล้างเกมแล้ว";S.players.forEach(p=>{p.r="";p.dead=false;p.v=0});S.night=1;S.done=[];save();render()}};
-$("nextNight").onclick=()=>{S.night++;S.done=[];S.players.forEach(p=>p.v=0);save();render()};
-$("notes").oninput=e=>{S.notes=e.target.value;save()};
-$("clearV").onclick=()=>{S.players.forEach(p=>p.v=0);save();render()};
-$("lynch").onclick=()=>{const a=S.players.filter(p=>!p.dead);const m=Math.max(0,...a.map(p=>p.v));const top=a.filter(p=>p.v===m&&m>0);
- const dm=$("dayMsg")||{};if(top.length!==1){$("go").insertAdjacentText;document.getElementById("lynch").textContent=top.length?"เสมอ: "+top.map(p=>p.n).join(", "):"ยังไม่มีโหวต";setTimeout(()=>document.getElementById("lynch").textContent="ประหารคนคะแนนสูงสุด",2500);return}
- {document.getElementById("lynch").textContent="ประหาร "+top[0].n+" แล้ว";setTimeout(()=>document.getElementById("lynch").textContent="ประหารคนคะแนนสูงสุด",2500);top[0].dead=true;const r=roleOf(top[0].r);S.notes+=`\nคืนที่ ${S.night} กลางวัน: ประหาร ${top[0].n} (${r?r.n:"?"})`;S.players.forEach(p=>p.v=0);save();render()}};
-let sec=180,tick=null;const fmt=()=>$("time").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
-document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{sec=b.dataset.m*60;fmt()});
-$("go").onclick=()=>{if(tick){clearInterval(tick);tick=null}else tick=setInterval(()=>{if(sec>0){sec--;fmt()}else{clearInterval(tick);tick=null;$("time").textContent="หมดเวลา!"}},1000)};
-render();fmt();
-</script>
-</body>
-</html>
+function getN(){return Math.max(1,Math.min(30,Math.trunc(Number(recommendN)||1)))}
+function refreshBuilder(){
+ if(!manualN&&players.length>0)recommendN=Math.min(players.length,30);
+ const n=getN(),score=scoreOf(deck),total=deck.reduce((sum,r)=>sum+r[3],0),want=players.length||n,delta=total-want,noOfficial=selectedVersion==='pact'&&!deck.some(r=>r[2]!==0);
+ $('recommendN').value=n;$('deckMode').textContent=players.length?'มีผู้เล่นจริง '+players.length+' คน':'ดูชุดการ์ดล่วงหน้า';
+ $('useRosterCount').disabled=players.length<1||players.length>30;
+ document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('active',b.dataset.level===recommendLevel));
+ $('scoreNumber').textContent=noOfficial?'—':signed(score);$('scoreNumber').className='score-number '+(noOfficial?'':Math.abs(score)<=3?'score-good':score>0?'score-blue':'score-red');
+ $('balanceCaption').textContent=noOfficial?'The Pact ไม่มีคะแนนทางการ':selectedVersion==='pact'?'คะแนน Custom ที่ผู้ใช้กำหนด':score===0?'สมดุลตามคะแนนอ้างอิง':score>0?'คะแนนเอนไปทางชาวบ้าน':'คะแนนเอนไปทางหมาป่า';
+ $('deckMismatch').textContent=delta===0?'การ์ด '+total+' ใบ · ตรงกับ '+want+' คน':'การ์ด '+total+' ใบ · '+(delta>0?'เกิน '+delta:'ขาด '+Math.abs(delta))+' ใบ เทียบกับ '+want+' คน';
+ $('deckMismatch').className='tag '+(delta===0?'green':'red');
+ const rec=getRecommendation(n,recommendLevel);
+ $('recommendInfo').textContent=rec?rec.description:'ต้องมีบทหมาป่า หมอดู และชาวบ้านก่อน';
+ $('recommendPreview').innerHTML=rec?rec.cards.filter(r=>r[3]>0).map(r=>'<span class="tag">'+safe(r[0])+' ×'+r[3]+'</span>').join(''):'';
+ $('recommendScore').textContent=rec&&!(selectedVersion==='pact'&&!deck.some(r=>r[2]!==0))?(n<5?'คะแนนชุดทดสอบ ':'คะแนนชุดแนะนำ ')+signed(scoreOf(rec.cards)):'';
+ $('fitDeck').textContent=n<5?'ตั้งชุด Custom '+n+' ใบ':'ใช้ชุดแนะนำ '+n+' คน';$('fitDeck').disabled=!rec;
+ $('editScores').textContent=editScores?'เสร็จแล้ว':'แก้คะแนนบท';
+}
+
+try{const raw=JSON.parse(localStorage.getItem('ww-user-groups-v4')||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))groups=Object.assign(Object.create(null),Object.fromEntries(Object.entries(raw).filter(([k,v])=>k&&Array.isArray(v)&&v.every(x=>typeof x==='string'))))}catch(e){}
+function rememberRoster(){try{localStorage.setItem('ww-user-roster-v4',JSON.stringify(players.map(p=>p.n)))}catch(e){}}
+function recallRoster(){try{const a=JSON.parse(localStorage.getItem('ww-user-roster-v4')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()).slice(0,75):[]}catch(e){return []}}
+function storeGroups(){try{localStorage.setItem('ww-user-groups-v4',JSON.stringify(groups))}catch(e){}}
+function rosterNotice(t){$('rosterNotice').textContent=t}
+function addNames(values){
+ if(gameStarted&&!confirm('เปลี่ยนรายชื่อและจบเกมที่กำลังทดลอง?'))return;
+ if(gameStarted){gameStarted=false;events=[];undoStack=[];players.forEach(p=>{p.role='';p.dead=false;p.vote=0})}
+ const used=new Set(players.map(p=>p.n.toLocaleLowerCase()));let added=0;
+ for(const value of values){let n=value.trim();if(!n||used.has(n.toLocaleLowerCase())||players.length>=75)continue;players.push({n,role:'',dead:false,vote:0});used.add(n.toLocaleLowerCase());added++}
+ rememberRoster();render();rosterNotice(added?'เพิ่ม '+added+' คนแล้ว':'ไม่มีชื่อใหม่ (ข้ามชื่อซ้ำหรือช่องว่าง)')
+}
+function renderGroups(){const sel=$('groupSelect'),old=sel.value;sel.innerHTML='<option value="">เลือกกลุ่มที่บันทึกไว้</option>'+Object.keys(groups).sort((a,b)=>a.localeCompare(b)).map(n=>'<option value="'+safe(n)+'">'+safe(n)+' ('+groups[n].length+' คน)</option>').join('');if(Object.hasOwn(groups,old))sel.value=old;$('loadGroup').disabled=!sel.value;$('deleteGroup').disabled=!sel.value;$('saveGroup').disabled=!players.length}
+function replaceRoster(names){if(players.length&&!confirm('แทนที่รายชื่อผู้เล่นปัจจุบันด้วยกลุ่มใหม่?'))return;reset(names);rememberRoster();rosterNotice('โหลดรายชื่อ '+names.length+' คนแล้ว')}
+
+const customDeck=structuredClone(baseDeck);
+const coreDeck=[['มนุษย์หมาป่า','w',-6,3],['หมอดู','v',7,1],['บอดี้การ์ด','v',3,1],['นายพราน','v',3,1],['ผู้ต้องคำสาป','v',-3,1],['ผู้ป่วยติดเชื้อ (Diseased)','v',3,1],['ชาวบ้าน','v',1,7],['แม่มด','v',4,0],['เจ้าชาย (Prince)','v',3,0],['ลูกหมาป่า (Wolf Cub)','w',-8,0],['คิวปิด','v',-3,0],['เมสัน','v',2,0],['ผู้ช่วยหมอดู','v',4,0]];
+const pactDeck=[['มนุษย์หมาป่า','w',0,3],['หมอดู','v',0,1],['บอดี้การ์ด (Defender)','v',0,1],['แม่มด','v',0,1],['นายพราน','v',0,1],['คิวปิด','v',0,1],['ผู้อาวุโส','v',0,1],['ชาวบ้าน','v',0,6],['มนุษย์หมาป่าขาว','i',0,0],['เด็กหญิง','v',0,0],['เด็กป่า','v',0,0]];
+const presets={
+ deluxe:{label:'Ultimate Werewolf Deluxe (TH)',desc:'ชุดเริ่มต้น 15 คน · อิงบทหลัก Ultimate Werewolf ไม่ใช่ไลบรารี Deluxe ทุกใบ',deck:coreDeck},
+ extreme:{label:'Ultimate Werewolf Extreme',desc:'ชุดเริ่มต้นจากบทพื้นฐานร่วมกัน · บทเฉพาะ Extreme ยังไม่ครบ',deck:coreDeck},
+ pact:{label:'Miller’s Hollow: The Pact',desc:'ชุดเริ่มต้นตามตระกูล The Pact · ไม่มีคะแนนสมดุล Ultimate',deck:pactDeck},
+ custom:{label:'Meth’s Custom Deck',desc:'ชุดเดิมของพ่อ 11 บท 15 ใบ เก็บชื่อและจำนวนเดิมทั้งหมด',deck:customDeck}
+};
+let selectedVersion='deluxe';
+try {const saved=localStorage.getItem('ww-concept-version-v3');if(presets[saved])selectedVersion=saved}catch(e){}
+function setVersion(v){if(!presets[v]||v===selectedVersion)return;if(gameStarted&&!confirm('เปลี่ยนเวอร์ชันและเริ่มตัวอย่างใหม่? ประวัติของรอบทดสอบนี้จะถูกล้าง')){$('versionSelect').value=selectedVersion;return}const names=players.map(p=>p.n);selectedVersion=v;try{localStorage.setItem('ww-concept-version-v3',v)}catch(e){}reset(names);changeTab('setup')}
+function getNightSteps(){
+ const on=n=>players.some(p=>p.role===n);
+ const has=n=>players.some(p=>p.role===n&&!p.dead);
+ const basic=[['ทุกคน','ทุกคนหลับตา']];
+ if(selectedVersion!=='custom'&&round===1&&on('คิวปิด'))basic.push(['คิวปิด','เลือกคู่รัก 2 คนตามการ์ด (บันทึกไว้เองในรอบทดสอบนี้)']);
+ if(selectedVersion!=='custom'&&round===1&&on('เมสัน'))basic.push(['เมสัน','สมาชิกเมสันลืมตาเพื่อรู้จักกัน']);
+ if(selectedVersion==='pact'){
+  if(on('หมอดู'))basic.push(['หมอดู','เลือกตรวจสอบบทบาทของผู้เล่น']);
+  if(on('บอดี้การ์ด (Defender)'))basic.push(['บอดี้การ์ด (Defender)','เลือกคนปกป้อง ห้ามซ้ำคนเดิมติดกัน']);
+  if(on('มนุษย์หมาป่า')||on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่า','หมาป่ารวมตัวและเลือกเหยื่อ']);
+  if(round%2===0&&has('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่าขาว','เลือกกำจัดหมาป่าได้หนึ่งคนตามกติกา The Pact']);
+  if(on('แม่มด'))basic.push(['แม่มด','พิจารณายาช่วยชีวิตและยาพิษตามจำนวนที่เหลือ']);
+ }else{
+  if(on('บอดี้การ์ด')&&selectedVersion!=='custom')basic.push(['บอดี้การ์ด','เลือกปกป้องผู้เล่นคนอื่น ห้ามคนเดิมสองคืนติด']);
+  if(on('มนุษย์หมาป่า')||on('ลูกหมาป่า (Wolf Cub)')||on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่า','หมาป่าลืมตาและเลือกเหยื่อตามกติกาของชุด']);
+  if(selectedVersion==='custom'&&on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่าขาว','ใช้ความสามารถตามการ์ดจริงของกลุ่มพ่อ']);
+  if(on('บอดี้การ์ด')&&selectedVersion==='custom')basic.push(['บอดี้การ์ด','เลือกปกป้องหนึ่งคน ห้ามซ้ำคนเดิมติดกัน']);
+  if(on('หมอดู'))basic.push(['หมอดู','เลือกตรวจสอบว่าเป็นหมาป่าหรือไม่']);
+  if(on('ผู้ต้องคำสาป')&&selectedVersion!=='custom')basic.push(['ผู้ต้องคำสาป','แจ้งสถานะฝ่ายตามผลของคืนล่าสุด โดยอิงคู่มือ']);
+  if(on('แม่มด'))basic.push(['แม่มด','ตรวจเหยื่อและพิจารณาใช้ยา ตามกติกาการ์ด']);
+ }
+ basic.push(['ทุกคน','ทุกคนลืมตา ประกาศผลที่ Moderator ตรวจแล้ว']);
+ return basic;
+}
+
+const nameOnly=p=>p.n;
+const safe=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));const role=p=>deck.find(r=>r[0]===p.role),isWolf=p=>role(p)?.[1]==='w';
+function reset(names=[]){deck=readDeckFor(selectedVersion);manualN=false;players=names.map(n=>({n,role:'',dead:false,vote:0}));gameStarted=false;step=0;round=1;phase='night';nightSteps=getNightSteps();events=[];undoStack=[];target=null;showRoles=true;filter='all';activeTab='setup';clearInterval(tick);tick=null;seconds=180;render()}
+function snap(){undoStack.push(JSON.stringify({deck,players,events,step,round,phase,target}));if(undoStack.length>40)undoStack.shift()}
+function log(text,icon='✓'){events.push({text,icon,time:'คืน '+round+' · '+(phase==='night'?'กลางคืน':'กลางวัน')})}
+function undo(){if(!undoStack.length)return;const x=JSON.parse(undoStack.pop());({deck,players,events,step,round,phase,target}=x);render()}
+function changeTab(t){if(t==='game'&&!gameStarted){activeTab='setup';render();rosterNotice('เพิ่มผู้เล่น จัดการ์ด และกดเริ่มคุมเกมก่อนนะ');window.scrollTo({top:0,behavior:'instant'});return}activeTab=t;render();window.scrollTo({top:0,behavior:'instant'})}
+function eventHTML(e){return '<div class="event"><div class="glyph">'+safe(e.icon)+'</div><div><b>'+safe(e.text)+'</b><small>'+safe(e.time)+'</small></div></div>'}
+function render(){nightSteps=getNightSteps();step=Math.min(step,nightSteps.length-1);$('activeVersion').textContent=presets[selectedVersion].label;$('versionSelect').value=selectedVersion;$('versionDesc').textContent=presets[selectedVersion].desc;document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));['setup','game','board','history'].forEach(t=>$(t).classList.toggle('hidden',t!==activeTab));const alive=players.filter(p=>!p.dead),wolves=alive.filter(isWolf).length,town=alive.filter(p=>role(p)?.[1]==='v').length;$('count').textContent=players.length;$('alive').textContent=alive.length;$('wolves').textContent=showRoles?wolves:'••';$('town').textContent=showRoles?town:'••';$('hideRoles').textContent=showRoles?'ซ่อนบท':'แสดงบท';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));$('players').innerHTML=players.map((p,i)=>({p,i})).filter(({p})=>filter==='all'||(filter==='alive'?!p.dead:p.dead)).map(({p,i})=>'<button class="player '+(p.dead?'dead ':'')+(showRoles&&isWolf(p)?'wolf':'')+'" data-detail="'+i+'"><span class="avatar">'+(p.dead?'×':String(i+1).padStart(2,'0'))+'</span><span class="name"><b>'+safe(p.n)+'</b><small>'+safe(showRoles?(p.role||'ยังไม่มีบท'):(p.dead?'ออกจากเกม':'ยังรอด'))+'</small></span><span class="muted">'+(p.dead?'ตาย':'●')+'</span></button>').join('')||'<p class="muted">ไม่มีผู้เล่นในกลุ่มนี้</p>';document.querySelectorAll('[data-phase]').forEach(b=>b.classList.toggle('active',b.dataset.phase===phase));document.body.classList.toggle('night-active',activeTab==='game'&&phase==='night');$('nightPanel').classList.toggle('hidden',phase!=='night');$('dayPanel').classList.toggle('hidden',phase!=='day');$('stepsCard').classList.toggle('hidden',phase!=='night');let [r,c]=nightSteps[step];$('round').textContent='คืนที่ '+round;$('stepNo').textContent=(step+1)+' / '+nightSteps.length+' ขั้นตอน';$('progress').style.width=(step/nightSteps.length*100)+'%';$('roleTitle').textContent=r;$('cue').textContent=c;$('actors').textContent=r==='ทุกคน'?'ทุกคน':showRoles?(players.filter(p=>p.role===r||(r==='มนุษย์หมาป่า'&&['มนุษย์หมาป่าขาว','ลูกหมาป่า (Wolf Cub)'].includes(p.role))).map(p=>p.n+(p.dead?' (ตาย)':'')).join(', ')||'ไม่มีบทนี้'):'ซ่อนไว้';$('targetsWrap').classList.toggle('hidden',r==='ทุกคน');$('targets').innerHTML=players.map((p,i)=>p.dead?'':'<button data-target="'+i+'" class="'+(target===i?'selected':'')+'">'+safe(p.n)+'</button>').join('');$('next').textContent=step===nightSteps.length-1?'เริ่มกลางวัน':'ยืนยันและไปบทถัดไป';$('back').disabled=step===0;$('completed').textContent=step+' เสร็จแล้ว';$('steps').innerHTML=nightSteps.map((s,i)=>'<div class="step '+(i<step?'done':i===step?'now':'')+'"><i>'+(i<step?'✓':i+1)+'</i><span>'+safe(s[0]==='ทุกคน'?(i===0?'ทุกคนหลับตา':'ประกาศผู้ตาย'):s[0])+'</span></div>').join('');$('events').innerHTML=events.slice(-4).reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>';$('historyEvents').innerHTML=events.slice().reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>';$('undo').disabled=!undoStack.length;document.querySelectorAll('[data-undo]').forEach(b=>b.disabled=!undoStack.length);$('dayRound').textContent='วันที่ '+round;$('votes').innerHTML=players.map((p,i)=>p.dead?'':'<div class="vote-row"><b>'+safe(p.n)+'</b><button data-vote="'+i+'" data-delta="-1" aria-label="ลดโหวต">−</button><span>'+p.vote+'</span><button data-vote="'+i+'" data-delta="1" aria-label="เพิ่มโหวต">+</button></div>').join('');$('totalVotes').textContent=players.reduce((a,p)=>a+p.vote,0)+' โหวต';let ready=players.every(p=>p.role);$('state').textContent='ตรวจผลตามกติกา';$('statusText').textContent='ผู้เล่นยังรอด '+alive.length+' คน'+(alive.some(p=>role(p)?.[1]==='i')?' · ฝ่ายอิสระ '+alive.filter(p=>role(p)?.[1]==='i').length:'')+' · '+(phase==='night'?'กลางคืน':'กลางวัน')+' · คืน '+round;renderSetup();renderTime()}
+function renderSetup(){const n=deck.reduce((a,r)=>a+r[3],0);$('deckCount').textContent=n+' ใบ';$('deck').innerHTML=deck.map((r,i)=>'<div class="setting-row"><b>'+safe(r[0])+(editScores?'':(selectedVersion==='pact'&&r[2]===0?'':' <small>('+signed(r[2])+')</small>'))+'</b>'+(editScores?'<input type="number" class="score-input" aria-label="คะแนน '+safe(r[0])+'" data-score="'+i+'" value="'+r[2]+'">':'')+'<button data-deck="'+i+'" data-delta="-1">−</button><span>'+r[3]+'</span><button data-deck="'+i+'" data-delta="1">+</button></div>').join('');$('balance').textContent=selectedVersion==='pact'?'The Pact ไม่มีคะแนนทางการ หากกำหนดเองให้ถือเป็น Custom':'คะแนนเป็นค่าประเมินจากการ์ด ไม่ใช่เปอร์เซ็นต์โอกาสชนะ';$('setupPlayers').innerHTML=players.map((p,i)=>'<div class="setting-row"><b>'+safe(p.n)+'</b><select data-role="'+i+'"><option value="">เลือกบท</option>'+deck.map(r=>'<option '+(p.role===r[0]?'selected':'')+'>'+safe(r[0])+'</option>').join('')+'</select><button data-remove="'+i+'">×</button></div>').join('');$('assigned').textContent=players.length+' คน';$('readyCount').textContent=players.filter(p=>p.role).length+'/'+players.length+' แจกบท';if(!players.length)$('setupPlayers').innerHTML='<div class="empty-roster"><b>ยังไม่มีรายชื่อ</b><br><small>เพิ่มชื่อคนแรก หรือวางรายชื่อกลุ่มเพื่อนด้านบน</small></div>';$('clearRoster').disabled=!players.length;renderGroups();refreshBuilder();const over=deck.some(r=>players.filter(p=>p.role===r[0]).length>r[3]);const ok=n===players.length&&players.length>=1;$('setupWarning').textContent=!players.length?'เพิ่มผู้เล่นก่อนเริ่มเกม':!ok?'จำนวนการ์ดและผู้เล่นไม่ตรงกัน':over?'มีบทที่แจกเกินจำนวนการ์ด':!players.every(p=>p.role)?'ยังแจกบทไม่ครบ':players.length<5?'ต่ำกว่าขนาดเกมมาตรฐาน · ใช้กติกา Custom เท่านั้น':'พร้อมเริ่มเกม';$('setupWarning').className=ok&&!over&&players.length>=5&&players.every(p=>p.role)?'tag green':'notice';$('deal').disabled=!ok;$('play').disabled=!ok||over||!players.every(p=>p.role)}
+function renderTime(){$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('startTimer').textContent=tick?'หยุดชั่วคราว':'เริ่มจับเวลา'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.nudge!==undefined){manualN=true;recommendN=Math.max(1,Math.min(30,getN()+Number(d.nudge)));refreshBuilder()}else if(d.level){recommendLevel=d.level;refreshBuilder()}else if(d.undo!==undefined)undo();else if(d.tab||d.tabLink)changeTab(d.tab||d.tabLink);else if(d.filter){filter=d.filter;render()}else if(d.phase){phase=d.phase;render()}else if(d.detail!==undefined){detailIndex=+d.detail;const p=players[detailIndex];$('detailName').textContent=p.n;$('detailRole').textContent=showRoles?p.role:'บทถูกซ่อน';$('toggleDead').textContent=p.dead?'ให้กลับเข้ารอบ':'ออกจากเกม';$('detail').showModal()}else if(d.target!==undefined){target=+d.target;render()}else if(d.vote!==undefined){players[+d.vote].vote=Math.max(0,players[+d.vote].vote+ +d.delta);render()}else if(d.deck!==undefined){deck[+d.deck][3]=Math.max(0,Math.min(75,deck[+d.deck][3]+ +d.delta));rememberDeck();render()}else if(d.remove!==undefined){if(gameStarted&&!confirm('ลบผู้เล่นจากเกมปัจจุบัน?'))return;gameStarted=false;players.splice(+d.remove,1);rememberRoster();render()}else if(d.min){clearInterval(tick);tick=null;seconds=+d.min*60;document.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('active',x===b));renderTime()}});
+document.addEventListener('change',e=>{if(e.target.id==='recommendN'){manualN=true;recommendN=Math.max(1,Math.min(30,Math.trunc(Number(e.target.value)||1)));refreshBuilder();return}if(e.target.dataset.score!==undefined){deck[+e.target.dataset.score][2]=Math.max(-100,Math.min(100,Math.trunc(Number(e.target.value)||0)));rememberDeck();render();return}if(e.target.id==='versionSelect'){setVersion(e.target.value);return}if(e.target.id==='groupSelect'){const en=!!e.target.value;$('loadGroup').disabled=!en;$('deleteGroup').disabled=!en;return}if(e.target.dataset.role!==undefined){players[+e.target.dataset.role].role=e.target.value;render()}});
+const THEME_KEY='ww-shark-theme-v6';
+const ICO=d=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const THEME_ICON={light:ICO('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/>'),dark:ICO('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>'),auto:ICO('<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15"/>')};
+const sysDark=matchMedia('(prefers-color-scheme: dark)');let themePref='auto';try{const a=localStorage.getItem(THEME_KEY);if(THEME_ICON[a])themePref=a}catch(e){}
+function applyTheme(){document.documentElement.dataset.theme=themePref==='dark'||(themePref==='auto'&&sysDark.matches)?'dark':'light';const b=$('theme');b.innerHTML=THEME_ICON[themePref];const n={auto:'ธีม: ตามเครื่อง',light:'ธีม: สว่าง',dark:'ธีม: มืด'}[themePref];b.title=n+' · กดเพื่อเปลี่ยน';b.setAttribute('aria-label',n)}
+$('theme').onclick=()=>{const order=['auto','light','dark'];themePref=order[(order.indexOf(themePref)+1)%3];try{localStorage.setItem(THEME_KEY,themePref)}catch(e){}applyTheme()};sysDark.addEventListener('change',applyTheme);applyTheme();
+$('headerReset').onclick=()=>{if(confirm('เริ่มเกมใหม่โดยเก็บรายชื่อและชุดการ์ดเดิม?'))reset(players.map(p=>p.n))};
+$('hideRoles').onclick=()=>{showRoles=!showRoles;render()};$('next').onclick=()=>{snap();log(nightSteps[step][0]+(target!==null?' · เลือก '+players[target].n:' · เสร็จแล้ว'));target=null;if(step<nightSteps.length-1)step++;else phase='day';render()};$('back').onclick=()=>{if(step>0){snap();step--;target=null;render()}};$('undo').onclick=undo;$('toggleDead').onclick=()=>{snap();let p=players[detailIndex];p.dead=!p.dead;log(p.n+(p.dead?' ออกจากเกม':' กลับเข้ารอบ'),p.dead?'×':'♥');$('detail').close();render()};$('resetDemo').onclick=$('resetMobile').onclick=()=>{if(confirm('เริ่มเกมใหม่โดยเก็บรายชื่อเดิม?'))reset(players.map(p=>p.n))};$('startTimer').onclick=()=>{if(tick){clearInterval(tick);tick=null}else if(seconds>0)tick=setInterval(()=>{seconds--;if(seconds<=0){clearInterval(tick);tick=null}renderTime()},1000);renderTime()};$('resetTimer').onclick=()=>{clearInterval(tick);tick=null;seconds=180;renderTime()};$('clearVotes').onclick=()=>{players.forEach(p=>p.vote=0);render()};$('lynch').onclick=()=>{const a=players.filter(p=>!p.dead),m=Math.max(0,...a.map(p=>p.vote)),t=a.filter(p=>p.vote===m&&m>0);if(t.length!==1){alert(t.length?'คะแนนเสมอ ต้องตัดสินใจตามกติกา':'ยังไม่มีโหวต');return}if(confirm('ยืนยันให้ '+t[0].n+' ออกจากเกม?')){snap();t[0].dead=true;log('ประหาร '+t[0].n+' ('+m+' โหวต)','⚖');players.forEach(p=>p.vote=0);render()}};$('nextNight').onclick=()=>{snap();round++;step=0;phase='night';players.forEach(p=>p.vote=0);log('เริ่มคืนที่ '+round,'🌙');render()};$('addPlayer').onclick=()=>{const n=$('newName').value.trim();if(n){addNames([n]);$('newName').value=''}};
+$('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addPlayer').click()}};
+$('addBulk').onclick=()=>{addNames($('bulkNames').value.split(/[\n,;]+/));$('bulkNames').value=''};
+$('saveGroup').onclick=()=>{const n=$('groupName').value.trim();if(!n){rosterNotice('กรุณาตั้งชื่อกลุ่ม');return}if(Object.hasOwn(groups,n)&&!confirm('บันทึกทับกลุ่มนี้หรือไม่?'))return;groups[n]=players.map(p=>p.n);storeGroups();$('groupName').value='';renderGroups();$('groupSelect').value=n;$('loadGroup').disabled=false;$('deleteGroup').disabled=false;rosterNotice('บันทึกกลุ่ม '+n+' แล้ว')};
+$('loadGroup').onclick=()=>{const n=$('groupSelect').value;if(Object.hasOwn(groups,n))replaceRoster([...groups[n]])};
+$('deleteGroup').onclick=()=>{const n=$('groupSelect').value;if(Object.hasOwn(groups,n)&&confirm('ลบกลุ่ม '+n+' ที่บันทึกไว้?')){delete groups[n];storeGroups();renderGroups();rosterNotice('ลบกลุ่มเรียบร้อย รายชื่อปัจจุบันไม่เปลี่ยน')}};
+$('clearRoster').onclick=()=>{if(confirm('ล้างรายชื่อปัจจุบันทั้งหมด? กลุ่มที่บันทึกไว้จะยังอยู่')){reset();rememberRoster();rosterNotice('ล้างรายชื่อแล้ว')}};
+$('fitDeck').onclick=()=>{if(gameStarted&&!confirm('จัดชุดใหม่และจบเกมที่กำลังเล่น?'))return;const rec=getRecommendation(getN(),recommendLevel);if(!rec)return;deck=rec.cards;players.forEach(p=>{p.role='';p.dead=false;p.vote=0});gameStarted=false;rememberDeck();render();rosterNotice('ใช้ชุดแนะนำ '+getN()+' ใบแล้ว')};
+$('useRosterCount').onclick=()=>{manualN=false;recommendN=Math.min(players.length,30);refreshBuilder()};
+$('editScores').onclick=()=>{editScores=!editScores;render()};
+$('addCustomRole').onclick=()=>{const n=$('customRoleName').value.trim(),t=$('customRoleTeam').value,v=Math.max(-100,Math.min(100,Math.trunc(Number($('customRoleScore').value)||0))),c=Math.max(0,Math.min(30,Math.trunc(Number($('customRoleCount').value)||0)));if(!n||deck.some(r=>r[0].toLowerCase()===n.toLowerCase())){$('customNotice').textContent='กรุณาใส่ชื่อบทที่ยังไม่มี';return}deck.push([n,t,v,c,true]);rememberDeck();$('customRoleName').value='';render();$('customNotice').textContent='เพิ่มบท '+n+' แล้ว'};
+$('deal').onclick=()=>{if(gameStarted&&!confirm('สุ่มบทใหม่และจบเกมที่กำลังเล่น?'))return;gameStarted=false;const d=deck.flatMap(r=>Array(r[3]).fill(r[0]));for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}players.forEach((p,i)=>{p.role=d[i];p.dead=false;p.vote=0});render()};$('play').onclick=()=>{if(players.length<5&&!confirm('ผู้เล่นต่ำกว่า 5 คน ใช้สำหรับกติกา Custom หรือทดลองเท่านั้น ยืนยันเริ่ม?'))return;snap();gameStarted=true;step=0;round=1;phase='night';target=null;log('เริ่มเกมใหม่','🌙');changeTab('game')};$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(events,null,2)],{type:'application/json'}));a.href=url;a.download='werewolf-demo-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};reset(recallRoster());
+</script></body></html>
