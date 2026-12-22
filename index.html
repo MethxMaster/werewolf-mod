@@ -41,6 +41,7 @@ body.night-active .shell { padding-bottom:calc(90px + env(safe-area-inset-bottom
 .version-banner span:last-child { color:var(--mute); font-size:18px; line-height:1; }
 .save-status { display:flex; gap:6px; align-items:center; justify-content:space-between; padding:4px 2px; margin-top:-8px; font-size:11px; color:var(--mute); }
 .save-status .tag { font-size:11px; padding:3px 8px; }
+a { color:var(--blue); }
 .setup-lock { padding:10px 12px; color:var(--warn); background:var(--card); border-radius:12px; font-size:13px; margin-bottom:12px; }
 #resumeGame { min-height:36px; font-size:12px; flex:none; }
 .stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; background:var(--glass); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-radius:18px; padding:18px 16px 14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
@@ -179,20 +180,58 @@ footer { font-size:11px; color:var(--mute); text-align:center; padding:4px 0 0; 
 @media(max-width:360px) { .shell{padding-inline:12px}.topbar{padding-inline:12px}.tabs button{font-size:12px}.stat strong{font-size:40px}.setting-row{padding:8px 7px}.title h2{font-size:14px} }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
 
+
+/* Engine UI: maintain the Shark compact, neutral surfaces. */
+.engine-info { background:var(--field); border-radius:12px; padding:10px 12px; font-size:13px; }
+.engine-info b { display:block; color:var(--ink); font-weight:600; font-size:14px; }
+.engine-info p { margin:6px 0; color:var(--mute); }
+.step-label { flex:1; min-width:0; }
+.step-move { min-width:32px; min-height:32px!important; padding:3px!important; }
+.engine-caption { font-size:12px; color:var(--mute); }
+.engine-warning { color:var(--warn); font-size:12px; line-height:1.5; }
+.engine-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.engine-grid button { min-height:44px; text-align:left; font-size:13px; overflow-wrap:anywhere; }
+.engine-grid button.selected { background:var(--faction-w-bg); color:var(--faction-w); box-shadow:inset 0 0 0 1px var(--faction-w); font-weight:600; }
+.select-grid button:disabled { opacity:.42; }
+#skipStep { padding:8px; min-height:44px; }
+#dawnPanel > *+* { margin-top:8px; }
+#dawnPanel .tag { font-size:11px; }
+#dawnList button.selected::before { content:'✓ '; }
+#winPanel,#hunterPanel { background:var(--card); border-radius:18px; padding:14px; }
+#winPanel > *+*,#hunterPanel > *+* { margin-top:10px; }
+#dawnList,#hunterTargets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+#hunterTargets button { font-size:13px; overflow-wrap:anywhere; }
+#historyList { display:grid; gap:8px; }
+.archive-card { background:var(--field); padding:12px; border-radius:12px; }
+.archive-card button { min-height:40px; font-size:12px; }
+.archive-card b { display:block; overflow-wrap:anywhere; }
+.role-search { display:grid; grid-template-columns:minmax(0,1fr) 108px; gap:6px; }
+.setting-row select[data-team-edit] { width:65px!important; min-width:55px!important; max-width:65px!important; padding:4px!important; font-size:11px; }
+.role-description { font-size:11px; color:var(--mute); line-height:1.35; overflow-wrap:anywhere; }
+.rule-row { display:flex; align-items:flex-start; gap:8px; padding:8px 0; border-bottom:.5px solid var(--hair); font-size:13px; }
+.rule-row:last-child { border-bottom:0; }
+.rule-row input[type=checkbox] { width:20px;height:20px;flex:none;accent-color:var(--blue);margin:0; }
+#teamChange { margin-top:12px; }
+#nightPanel .actions #skipStep { flex:0 0 auto; padding-inline:8px; }
+#nightPanel .actions #back { flex:0 0 56px; }
+#nightPanel .actions #next { font-size:13px; padding-inline:10px; }
+#dayPanel button[disabled] { opacity:.45; }
+@media(max-width:360px){ .engine-grid,#dawnList,#hunterTargets { grid-template-columns:repeat(2,minmax(0,1fr)); }.role-search {grid-template-columns:minmax(0,1fr) 92px} }
 </style></head><body>
-<header class="topbar"><div class="tbr"><span class="ver"><b class="appname">Werewolf Moderator</b> v0.7 · Auto Save</span><button id="headerReset" title="เริ่มเกมใหม่โดยเก็บรายชื่อและชุดการ์ด" aria-label="เริ่มเกมใหม่"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/></svg></button><button class="theme" id="theme" type="button"></button></div><nav class="tabs" aria-label="หน้า"><button data-tab="game">คุมเกม</button><button data-tab="board">ผู้เล่น</button><button data-tab="setup" class="active">ตั้งค่า</button><button data-tab="history">ประวัติ</button></nav></header>
-<div class="shell"><div class="preview"><span>ต้นแบบสาธิต · เพิ่มรายชื่อของคุณเอง</span><span>Mobile v0.7</span></div>
+<header class="topbar"><div class="tbr"><span class="ver"><b class="appname">Werewolf Moderator</b> v1.0 Beta · Moderator</span><button id="headerReset" title="เริ่มเกมใหม่โดยเก็บรายชื่อและชุดการ์ด" aria-label="เริ่มเกมใหม่"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 3.5v4.5H8"/></svg></button><button class="theme" id="theme" type="button"></button></div><nav class="tabs" aria-label="หน้า"><button data-tab="game">คุมเกม</button><button data-tab="board">ผู้เล่น</button><button data-tab="setup" class="active">ตั้งค่า</button><button data-tab="history">ประวัติ</button></nav></header>
+<div class="shell"><div class="preview"><span>ต้นแบบสาธิต · เพิ่มรายชื่อของคุณเอง</span><span>Mobile v1.0</span></div>
 <button class="version-banner" data-tab-link="setup"><span>Game Version</span><b id="activeVersion">Ultimate Werewolf Deluxe (TH)</b><span>›</span></button><div class="save-status"><span id="saveStatus" class="tag" role="status">กำลังอ่านเกมที่บันทึก</span><button id="resumeGame" class="quiet hidden">กลับไปคุมเกม ›</button></div><div class="stats"><div class="stat"><span class="k">ผู้เล่นทั้งหมด</span><strong id="count">15</strong></div><div class="stat"><span class="k">ยังรอด</span><strong id="alive">15</strong></div><div class="stat wolf"><span class="k">ฝ่ายหมาป่า</span><strong id="wolves">4</strong></div><div class="stat town"><span class="k">ฝ่ายชาวบ้าน</span><strong id="town">11</strong></div></div>
 <section id="board" class="hidden"><div class="stack"><div class="card"><div class="title"><h2>ผู้เล่น</h2><button class="quiet" data-undo>↶ ย้อน</button><button class="quiet" id="hideRoles">ซ่อนบท</button></div><div class="seg" style="margin-bottom:10px"><button data-filter="all" class="active">ทั้งหมด</button><button data-filter="alive">รอด</button><button data-filter="dead">ตาย</button></div><div class="player-list" id="players"></div><small style="display:block;margin-top:12px">แตะผู้เล่นเพื่อดูบทหรือแก้สถานะ</small></div></div></section>
-<section id="game"><div class="grid"><div class="stack middle"><div class="seg"><button data-phase="night" class="active">กลางคืน</button><button data-phase="day">กลางวัน</button></div><div id="nightPanel" class="card hero"><div class="hero-head"><span class="tag blue" id="round">คืนที่ 1</span><span class="muted" id="stepNo">2 / 7 ขั้นตอน</span><button class="quiet undo-inline" id="undo" aria-label="ย้อนรายการ">↶ ย้อน</button></div><div class="progress"><span id="progress" style="width:14%"></span></div><div class="hero-label">ขั้นตอนปัจจุบัน</div><h1 id="roleTitle">มนุษย์หมาป่า</h1><div id="nightRoleTeam"></div><p id="cue">หมาป่าทุกตัวลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา</p><div class="actor"><small>บทที่ต้องปลุก</small><b id="actors">ผู้เล่น 01, 02, 03, 04</b></div><div id="targetsWrap"><p class="muted" style="margin:14px 0 4px">เลือกผู้เล่นเป้าหมาย (ถ้ามี)</p><div class="select-grid" id="targets"></div></div><div class="actions"><button id="back">ย้อนกลับ</button><button class="primary" id="next">ยืนยันและไปบทถัดไป</button></div></div>
-<div id="dayPanel" class="card hidden"><div class="title"><h2>อภิปรายกลางวัน</h2><span class="tag blue" id="dayRound">วันที่ 1</span><button class="quiet" data-undo aria-label="ย้อนรายการ">↶ ย้อน</button></div><div class="timer" id="timer">03:00</div><div class="seg" id="presets"><button data-min="1">1 นาที</button><button data-min="2">2 นาที</button><button data-min="3" class="active">3 นาที</button><button data-min="5">5 นาที</button></div><div class="actions"><button id="resetTimer">รีเซ็ต</button><button class="primary" id="startTimer">เริ่มจับเวลา</button></div><div class="title" style="margin-top:22px"><h2>โหวตประหาร</h2><span class="tag" id="totalVotes">0 โหวต</span></div><div id="votes"></div><div class="actions"><button id="clearVotes">ล้าง</button><button class="primary" id="lynch">ยืนยันผลโหวต</button></div><button class="full" style="margin-top:10px" id="nextNight">เริ่มคืนถัดไป</button></div>
+<section id="game"><div class="grid"><div class="stack middle"><div class="seg"><button data-phase="night" class="active">กลางคืน</button><button data-phase="day">กลางวัน</button></div><div id="nightPanel" class="card hero"><div class="hero-head"><span class="tag blue" id="round">คืนที่ 1</span><span class="muted" id="stepNo">2 / 7 ขั้นตอน</span><button class="quiet undo-inline" id="undo" aria-label="ย้อนรายการ">↶ ย้อน</button></div><div class="progress"><span id="progress" style="width:14%"></span></div><div class="hero-label">ขั้นตอนปัจจุบัน</div><h1 id="roleTitle">มนุษย์หมาป่า</h1><div id="nightRoleTeam"></div><p id="cue">หมาป่าทุกตัวลืมตา เลือกเหยื่อ 1 คน แล้วหลับตา</p><div class="actor"><small>บทที่ต้องปลุก</small><b id="actors">ผู้เล่น 01, 02, 03, 04</b></div><div id="targetsWrap"><p class="muted" style="margin:14px 0 4px">เลือกผู้เล่นเป้าหมาย (ถ้ามี)</p><div class="select-grid" id="targets"></div></div><div id="actionInfo" class="engine-info hidden"></div><div id="dawnPanel" class="hidden"><div id="dawnSummary" class="engine-info"></div><p class="engine-caption">แตะชื่อเพื่อแก้รายชื่อผู้เสียชีวิตก่อนยืนยัน แล้วประกาศเฉพาะรายชื่อ (ไม่ต้องเปิดเผยบท)</p><div id="dawnList" class="engine-grid"></div><div id="conversionList"></div><p id="dawnNotes" class="engine-warning"></p></div><div class="actions"><button id="back">ย้อน</button><button id="skipStep" class="quiet">ข้าม</button><button class="primary" id="next">ยืนยันและไปบทถัดไป</button></div></div>
+<div id="hunterPanel" class="hidden"><h3 id="hunterTitle">นายพราน</h3><p class="muted">เลือกเป้าหมายหรือข้ามตามกติกาจริง</p><div id="hunterTargets"></div><button id="skipHunter" class="quiet full">ข้ามความสามารถ</button></div><div id="winPanel" class="hidden"><div class="title"><h2 id="winTitle">ตรวจเงื่อนไขชนะ</h2><button data-undo class="quiet">↶ ย้อน</button><span id="winTag" class="tag"></span></div><p id="winDescription" class="muted"></p><div id="winChoices" class="engine-grid"><button data-winner="v">ชาวบ้านชนะ</button><button data-winner="w">หมาป่าชนะ</button><button data-winner="i">อิสระชนะ</button><button data-winner="draw">เสมอ / ไม่มีฝ่ายชนะ</button></div><p class="engine-caption">ยืนยันโดย Moderator เท่านั้น เพื่อรองรับกติกาพิเศษ</p></div><div id="dayPanel" class="card hidden"><div class="title"><h2>อภิปรายกลางวัน</h2><span class="tag blue" id="dayRound">วันที่ 1</span><button class="quiet" data-undo aria-label="ย้อนรายการ">↶ ย้อน</button></div><div id="dayAnnouncement" class="engine-info"></div><div class="timer" id="timer">03:00</div><div class="seg" id="presets"><button data-min="1">1 นาที</button><button data-min="2">2 นาที</button><button data-min="3" class="active">3 นาที</button><button data-min="5">5 นาที</button></div><div class="actions"><button id="resetTimer">รีเซ็ต</button><button class="primary" id="startTimer">เริ่มจับเวลา</button></div><div class="title" style="margin-top:22px"><h2>โหวตประหาร</h2><span class="tag" id="totalVotes">0 โหวต</span></div><p id="voteInfo" class="muted"></p><div id="votes"></div><div class="actions"><button id="clearVotes">ล้าง</button><button class="primary" id="lynch">ยืนยันผลโหวต</button></div><div id="tiePanel" class="engine-info hidden"><p id="tieNames"></p><button class="primary full" id="runoffVote">เปิดโหวตรอบสอง</button><div id="tieChoice" class="engine-grid"></div></div><button class="quiet full" id="skipVote">ยืนยันว่าไม่มีคนถูกประหาร</button><button class="full" style="margin-top:10px" id="nextNight">เริ่มคืนถัดไป</button><button class="quiet full" id="finishGame">จบเกม / ระบุผู้ชนะเอง</button></div>
 <details class="card" id="stepsCard"><summary><b>ลำดับการปลุก</b><span class="muted" id="completed">1 เสร็จแล้ว</span></summary><div class="steps" id="steps"></div></details></div>
 <div class="stack right"><div class="card"><div class="title"><h2>เหตุการณ์ล่าสุด</h2><span class="tag">ล่าสุด</span></div><div class="events" id="events"></div><button class="full quiet" style="margin-top:12px" data-tab-link="history">ดูประวัติทั้งหมด</button></div><div class="card"><div class="title"><h2>สถานะเกม</h2><span class="tag green" id="state">กำลังเล่น</span></div><p class="muted" id="statusText">แยกสถานะบทบาทออกจากปุ่มทำรายการ ช่วยลดการกดผิดระหว่างคุมเกม</p><div class="notice">ข้อมูลบทเป็นความลับสำหรับ Moderator เท่านั้น</div><button class="full" style="margin-top:12px" id="resetDemo">เริ่มต้นตัวอย่างใหม่</button></div></div>
 </div></section>
-<section id="setup" class="hidden"><div id="setupLock" class="setup-lock hidden">กำลังเล่นเกมอยู่ หากต้องการเปลี่ยนชุดการ์ดหรือรายชื่อ ให้กดปุ่มเริ่มเกมใหม่ด้านบนก่อน</div><div class="card version-card" style="margin-bottom:12px"><div class="title"><h2>Game Version</h2><span class="tag blue">Preset</span></div><label for="versionSelect" class="muted">เลือกชุดกติกา</label><select id="versionSelect" class="version-select"><option value="deluxe">Ultimate Werewolf Deluxe (TH)</option><option value="extreme">Ultimate Werewolf Extreme</option><option value="pact">Miller’s Hollow: The Pact</option><option value="custom">Meth’s Custom Deck</option></select><p id="versionDesc" class="muted"></p><div class="notice">ต้นแบบช่วยเลือกบทและจดขั้นตอน ยังไม่ใช่ Rule Engine เต็มรูปแบบ ต้องตรวจผลความสามารถเองตามการ์ดจริง</div></div><button class="full hidden" id="resetMobile">เริ่มต้นตัวอย่างใหม่</button><div class="setup-grid"><div class="card deck-setup"><div class="title"><h2>จัดชุดการ์ด</h2><span class="tag" id="deckCount">15 ใบ</span></div><div class="balance-hero"><div><small>Balance Score</small><div id="scoreNumber" class="score-number"></div><span id="balanceCaption" class="muted"></span></div><span id="deckMismatch" class="tag"></span></div><div class="builder"><div class="title"><h3>แนะนำชุดการ์ด</h3><span class="tag" id="deckMode"></span></div><div class="count-row"><label for="recommendN">จำนวนผู้เล่น</label><button data-nudge="-1" aria-label="ลดจำนวนคน">−</button><input id="recommendN" type="number" inputmode="numeric" min="1" max="30" value="15"><button data-nudge="1" aria-label="เพิ่มจำนวนคน">+</button></div><button id="useRosterCount" class="quiet full">ใช้จำนวนผู้เล่นจริง</button><div class="seg builder-level"><button data-level="beginner">Beginner</button><button data-level="balanced" class="active">Balanced</button><button data-level="advanced">Advanced</button></div><p id="recommendInfo" class="muted"></p><div class="team-legend" id="teamLegend" aria-label="สีประจำฝ่าย"></div><div id="recommendPreview" class="recommend-preview"></div><p id="recommendScore" class="muted"></p><button id="fitDeck" class="primary full">ใช้ชุดแนะนำ</button></div><div class="title" style="margin-top:16px"><h3>ปรับแต่งชุดการ์ด</h3><button class="quiet" id="editScores">แก้คะแนนบท</button></div><div class="setup-list" id="deck"></div><p id="balance" class="muted"></p><details class="bulk-box"><summary>+ เพิ่มบทบาท Custom</summary><label class="muted" for="customRoleName">ชื่อบทบาท</label><input id="customRoleName" class="custom-input" placeholder="ชื่อบทใหม่"><div class="custom-fields"><label>ฝ่าย<select id="customRoleTeam" class="custom-input"><option value="v">ชาวบ้าน</option><option value="w">หมาป่า</option><option value="i">อิสระ</option></select></label><label>คะแนน<input id="customRoleScore" type="number" class="custom-input" value="0"></label><label>จำนวน<input id="customRoleCount" type="number" min="0" max="30" class="custom-input" value="1"></label></div><small>กำหนดตามกติกากลุ่มเอง ความสามารถของบทใหม่ต้องคุมด้วยตนเอง</small><button class="primary full" id="addCustomRole" style="margin-top:10px">เพิ่มบทบาท</button><p class="muted" id="customNotice"></p></details></div><div class="card roster-setup"><div class="title"><h2>รายชื่อผู้เล่น</h2><span class="tag blue" id="assigned">0 คน</span></div><p class="muted">เพิ่มรายชื่อจากกลุ่มเพื่อนของคุณ ไม่ต้องใช้รายชื่อที่กำหนดไว้ล่วงหน้า</p><div class="actions"><input class="field" id="newName" placeholder="พิมพ์ชื่อผู้เล่น"><button class="primary" id="addPlayer">เพิ่ม</button></div><details class="bulk-box"><summary>เพิ่มหลายคนพร้อมกัน</summary><textarea id="bulkNames" rows="4" placeholder="ใส่ชื่อหนึ่งคนต่อบรรทัด หรือคั่นด้วย ,"></textarea><button id="addBulk" class="full primary">เพิ่มรายชื่อทั้งหมด</button></details><details class="bulk-box"><summary>กลุ่มเพื่อนที่บันทึกไว้</summary><label class="muted" for="groupSelect">เลือกกลุ่ม</label><select id="groupSelect" class="version-select"><option value="">เลือกกลุ่มที่บันทึกไว้</option></select><div class="actions"><button id="loadGroup">ใช้รายชื่อกลุ่มนี้</button><button id="deleteGroup" class="danger">ลบกลุ่ม</button></div><div class="actions"><input class="field" id="groupName" placeholder="ตั้งชื่อกลุ่มใหม่"><button id="saveGroup" class="primary">บันทึกกลุ่ม</button></div><small>เก็บชื่อในเบราว์เซอร์เครื่องนี้เท่านั้น</small></details><p id="rosterNotice" aria-live="polite" class="muted"></p><div class="setup-list" id="setupPlayers"></div><button id="clearRoster" class="full danger">ล้างรายชื่อปัจจุบัน</button></div><div class="card start-setup"><div class="title"><h2>เริ่มเกม</h2><span class="tag" id="readyCount"></span></div><p id="setupWarning"></p><div class="actions"><button id="deal">สุ่มแจกบท</button><button class="primary" id="play">เริ่มคุมเกม</button></div></div></div></section>
-<section id="history" class="hidden"><div class="card" style="max-width:760px;margin:auto"><div class="title"><h2>ประวัติเกม</h2><button id="export">Export JSON</button></div><p class="muted">บันทึกเหตุการณ์จากการแตะในต้นแบบนี้ พร้อมคืนและเฟส</p><div class="events" id="historyEvents"></div></div></section>
-<footer>ต้นแบบ Werewolf Moderator · ยังไม่ใช่ Rule Engine เต็มรูปแบบ</footer></div>
-<dialog id="detail"><h2 id="detailName"></h2><p id="detailRole"></p><div id="detailRoleTeam"></div><div class="actions"><button onclick="document.querySelector('#detail').close()">ปิด</button><button id="toggleDead" class="danger">เปลี่ยนสถานะ</button></div></dialog>
+<section id="setup" class="hidden"><div id="setupLock" class="setup-lock hidden">กำลังเล่นเกมอยู่ หากต้องการเปลี่ยนชุดการ์ดหรือรายชื่อ ให้กดปุ่มเริ่มเกมใหม่ด้านบนก่อน</div><div class="card version-card" style="margin-bottom:12px"><div class="title"><h2>Game Version</h2><span class="tag blue">Preset</span></div><label for="versionSelect" class="muted">เลือกชุดกติกา</label><select id="versionSelect" class="version-select"><option value="deluxe">Ultimate Werewolf Deluxe (TH)</option><option value="extreme">Ultimate Werewolf Extreme</option><option value="pact">Miller’s Hollow: The Pact</option><option value="custom">Meth’s Custom Deck</option></select><p id="versionDesc" class="muted"></p><div class="notice" id="profileNotice">ใช้คู่มือของฉบับจริงประกอบ; บทพิเศษที่ยังไม่รองรับจะมีขั้นตรวจผลเอง</div><label class="rule-row"><input id="firstNightKill" type="checkbox">ให้หมาป่าเลือกเหยื่อในคืนแรก (ปรับตามกติกากลุ่ม)</label><label class="rule-row"><input id="guardAll" type="checkbox">การคุ้มครอง Bodyguard ครอบคลุมการโจมตีทุกชนิด (รวมพิษ) ตามกติกากลุ่ม</label><label class="rule-row"><input id="manualNightMode" type="checkbox">Manual Mode: ให้ Moderator กำหนดผลรุ่งเช้าเองทุกคืน</label><a id="profileSource" href="" target="_blank" rel="noopener noreferrer">อ้างอิงกติกา / คู่มือ</a></div><button class="full hidden" id="resetMobile">เริ่มต้นตัวอย่างใหม่</button><div class="setup-grid"><div class="card deck-setup"><div class="title"><h2>จัดชุดการ์ด</h2><span class="tag" id="deckCount">15 ใบ</span></div><div class="balance-hero"><div><small>Balance Score</small><div id="scoreNumber" class="score-number"></div><span id="balanceCaption" class="muted"></span></div><span id="deckMismatch" class="tag"></span></div><div class="builder"><div class="title"><h3>แนะนำชุดการ์ด</h3><span class="tag" id="deckMode"></span></div><div class="count-row"><label for="recommendN">จำนวนผู้เล่น</label><button data-nudge="-1" aria-label="ลดจำนวนคน">−</button><input id="recommendN" type="number" inputmode="numeric" min="1" max="30" value="15"><button data-nudge="1" aria-label="เพิ่มจำนวนคน">+</button></div><button id="useRosterCount" class="quiet full">ใช้จำนวนผู้เล่นจริง</button><div class="seg builder-level"><button data-level="beginner">Beginner</button><button data-level="balanced" class="active">Balanced</button><button data-level="advanced">Advanced</button></div><p id="recommendInfo" class="muted"></p><div class="team-legend" id="teamLegend" aria-label="สีประจำฝ่าย"></div><div id="recommendPreview" class="recommend-preview"></div><p id="recommendScore" class="muted"></p><button id="fitDeck" class="primary full">ใช้ชุดแนะนำ</button></div><div class="title" style="margin-top:16px"><h3>ปรับแต่งชุดการ์ด</h3><button class="quiet" id="editScores">แก้คะแนนบท</button></div><div class="role-search"><input id="roleSearch" class="custom-input" placeholder="ค้นหาบท / English"><select id="roleFilter" class="custom-input"><option value="all">ทุกฝ่าย</option><option value="used">ที่เลือก</option><option value="v">ชาวบ้าน</option><option value="w">หมาป่า</option><option value="i">อิสระ</option></select></div><div id="deckTeamSummary" class="team-legend"></div><p id="deckWarnings" class="engine-warning"></p><div class="setup-list" id="deck"></div><p id="balance" class="muted"></p><details class="bulk-box"><summary>+ เพิ่มบทบาท Custom</summary><label class="muted" for="customRoleName">ชื่อบทบาท</label><input id="customRoleName" class="custom-input" placeholder="ชื่อบทใหม่"><div class="custom-fields"><label>ฝ่าย<select id="customRoleTeam" class="custom-input"><option value="v">ชาวบ้าน</option><option value="w">หมาป่า</option><option value="i">อิสระ</option></select></label><label>คะแนน<input id="customRoleScore" type="number" class="custom-input" value="0"></label><label>จำนวน<input id="customRoleCount" type="number" min="0" max="30" class="custom-input" value="1"></label></div><label class="muted" for="customRoleDescription">คำอธิบายความสามารถ (ไม่บังคับ)</label><textarea id="customRoleDescription" rows="2" placeholder="ขั้นตอนหรือกติกากลุ่ม"></textarea><label class="muted" for="customRoleWake">การปลุก</label><select class="custom-input" id="customRoleWake"><option value="night">ทุกคืน</option><option value="first">คืนแรกเท่านั้น</option><option value="day">กลางวัน / ไม่ต้องปลุก</option></select><small>ความสามารถ Custom จะมีขั้นตรวจผลด้วยตนเองตามที่กำหนด</small><button class="primary full" id="addCustomRole" style="margin-top:10px">เพิ่มบทบาท</button><p class="muted" id="customNotice"></p></details></div><div class="card roster-setup"><div class="title"><h2>รายชื่อผู้เล่น</h2><span class="tag blue" id="assigned">0 คน</span></div><p class="muted">เพิ่มรายชื่อจากกลุ่มเพื่อนของคุณ ไม่ต้องใช้รายชื่อที่กำหนดไว้ล่วงหน้า</p><div class="actions"><input class="field" id="newName" placeholder="พิมพ์ชื่อผู้เล่น"><button class="primary" id="addPlayer">เพิ่ม</button></div><details class="bulk-box"><summary>เพิ่มหลายคนพร้อมกัน</summary><textarea id="bulkNames" rows="4" placeholder="ใส่ชื่อหนึ่งคนต่อบรรทัด หรือคั่นด้วย ,"></textarea><button id="addBulk" class="full primary">เพิ่มรายชื่อทั้งหมด</button></details><details class="bulk-box"><summary>กลุ่มเพื่อนที่บันทึกไว้</summary><label class="muted" for="groupSelect">เลือกกลุ่ม</label><select id="groupSelect" class="version-select"><option value="">เลือกกลุ่มที่บันทึกไว้</option></select><div class="actions"><button id="loadGroup">ใช้รายชื่อกลุ่มนี้</button><button id="deleteGroup" class="danger">ลบกลุ่ม</button></div><div class="actions"><input class="field" id="groupName" placeholder="ตั้งชื่อกลุ่มใหม่"><button id="saveGroup" class="primary">บันทึกกลุ่ม</button></div><small>เก็บชื่อในเบราว์เซอร์เครื่องนี้เท่านั้น</small></details><p id="rosterNotice" aria-live="polite" class="muted"></p><div class="setup-list" id="setupPlayers"></div><button id="clearRoster" class="full danger">ล้างรายชื่อปัจจุบัน</button></div><div class="card start-setup"><div class="title"><h2>เริ่มเกม</h2><span class="tag" id="readyCount"></span></div><p id="setupWarning"></p><div class="actions"><button id="deal">สุ่มแจกบท</button><button class="primary" id="play">เริ่มคุมเกม</button></div></div></div></section>
+<section id="history" class="hidden"><div class="card" style="max-width:760px;margin:auto"><div class="title"><h2>ประวัติเกม</h2><button id="export">Export JSON</button></div><p class="muted">เกมปัจจุบันและประวัติที่บันทึกไว้ในเบราว์เซอร์นี้</p><div id="historyStats" class="engine-info"></div><div id="historyList"></div><div class="title"><h3 id="historyTitle">เหตุการณ์เกมปัจจุบัน</h3><button id="currentHistory" class="quiet hidden">กลับเกมปัจจุบัน</button></div><div class="events" id="historyEvents"></div></div></section>
+<footer>Werewolf Moderator · ผลบทพิเศษต้องตรวจจากการ์ดจริง</footer></div>
+<dialog id="detail"><h2 id="detailName"></h2><p id="detailRole"></p><div id="detailRoleTeam"></div><div id="teamChange" class="hidden"><label for="overrideRole" class="muted">แก้บท / บทที่เปลี่ยนระหว่างเกม</label><select id="overrideRole" class="custom-input"></select><label for="overrideTeam" class="muted">เปลี่ยนฝ่ายตามกติกา (Moderator)</label><select id="overrideTeam" class="custom-input"><option value="">ตามบทเดิม</option><option value="v">ชาวบ้าน</option><option value="w">หมาป่า</option><option value="i">อิสระ</option></select><button id="saveTeamOverride" class="quiet full">ยืนยันบท / ฝ่าย</button></div><div class="actions"><button onclick="document.querySelector('#detail').close()">ปิด</button><button id="toggleDead" class="danger">เปลี่ยนสถานะ</button></div></dialog>
+<script src="rules.js?v=1.0-beta"></script>
 <script>
 const $=id=>document.getElementById(id);
 const baseDeck=[['มนุษย์หมาป่า','w',-6,3],['มนุษย์หมาป่าขาว','w',-8,1],['ผู้ต้องคำสาป','v',-3,1],['หมอดู','v',7,1],['บอดี้การ์ด','v',3,1],['แม่มด','v',4,1],['นายพราน','v',3,1],['เจ้าหญิง','v',3,1],['หนุ่มน้อย','v',3,1],['ผู้ป่วยติดเชื้อ','v',3,1],['ชาวบ้าน','v',1,3]];
@@ -204,7 +243,7 @@ let savedRaw=null,savedBody=null,storageConflict=false,storageProblem='',resumeN
 let gameId=null,startedAt=null,timerDeadline=null,timerPreset=3;
 function uniqueId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function newPlayer(n){return {id:uniqueId(),n,role:'',dead:false,vote:0}}
-function sessionBody(){return {schema:1,version:selectedVersion,gameId,startedAt,gameStarted,deck,players,events,step,round,phase,target,showRoles,filter,activeTab,seconds,timerDeadline,timerPreset,recommendN,recommendLevel,manualN,undoStack:undoStack.slice(-20)}}
+function sessionBody(){return {schema:1,version:selectedVersion,gameId,startedAt,gameStarted,deck,players,events,step,round,phase,target,showRoles,filter,activeTab,seconds,timerDeadline,timerPreset,recommendN,recommendLevel,manualN,engine,undoStack:undoStack.slice(-20)}}
 function setSaveStatus(ok,msg){const el=$('saveStatus');el.className='tag '+(ok?'green':'red');el.textContent=msg}
 function persistGame(){
  if(!Array.isArray(players)||!Array.isArray(undoStack))return;
@@ -231,7 +270,7 @@ function restoreSession(){
   tick=null;timerDeadline=null;manualN=!!x.manualN;
   recommendN=Number.isFinite(x.recommendN)?Math.max(1,Math.min(30,Math.trunc(x.recommendN))):15;
   recommendLevel=['beginner','balanced','advanced'].includes(x.recommendLevel)?x.recommendLevel:'balanced';
-  if(!gameStarted&&activeTab==='game')activeTab='setup';resumeNotice=gameStarted;
+  repairEngineAfterRestore(x.engine);if(!gameStarted&&activeTab==='game')activeTab='setup';resumeNotice=gameStarted;
   return true;
  }catch(e){storageProblem='กู้เกมที่บันทึกไม่ได้ · ใช้รายชื่อเดิม';try{if(savedRaw)localStorage.setItem(SESSION_KEY+'-recovery',savedRaw)}catch(ignore){}return false}
 }
@@ -239,39 +278,51 @@ function refreshClock(){if(timerDeadline!==null){seconds=Math.max(0,Math.ceil((t
 function pauseTimer(){refreshClock();clearInterval(tick);tick=null;timerDeadline=null}
 function resetClock(){pauseTimer();seconds=timerPreset*60}
 function saveBeforeLeave(){refreshClock();persistGame()}
-function lockSetup(){const locked=gameStarted;$('setupLock').classList.toggle('hidden',!locked);$('resumeGame').classList.toggle('hidden',!locked||activeTab==='game');document.querySelectorAll('#setup button[data-deck],#setup button[data-remove],#setup select[data-role],#setup input[data-score],#setup [data-nudge],#setup [data-level],#setup #recommendN,#setup #useRosterCount,#setup #fitDeck,#setup #editScores,#setup #customRoleName,#setup #customRoleTeam,#setup #customRoleScore,#setup #customRoleCount,#setup #addCustomRole,#setup #newName,#setup #addPlayer,#setup #bulkNames,#setup #addBulk,#setup #loadGroup,#setup #clearRoster,#setup #deal,#setup #versionSelect').forEach(el=>{if(locked)el.disabled=true;else if(!['useRosterCount','fitDeck','loadGroup','clearRoster','deal'].includes(el.id))el.disabled=false})}
+function lockSetup(){const locked=gameStarted;$('setupLock').classList.toggle('hidden',!locked);$('resumeGame').classList.toggle('hidden',!locked||activeTab==='game');document.querySelectorAll('#setup button[data-deck],#setup button[data-remove],#setup select[data-role],#setup input[data-score],#setup select[data-team-edit],#setup [data-nudge],#setup [data-level],#setup #recommendN,#setup #useRosterCount,#setup #fitDeck,#setup #editScores,#setup #customRoleName,#setup #customRoleTeam,#setup #customRoleScore,#setup #customRoleCount,#setup #addCustomRole,#setup #newName,#setup #addPlayer,#setup #bulkNames,#setup #addBulk,#setup #loadGroup,#setup #clearRoster,#setup #deal,#setup #versionSelect,#setup #firstNightKill,#setup #guardAll,#setup #manualNightMode,#setup #customRoleDescription,#setup #customRoleWake').forEach(el=>{if(locked)el.disabled=true;else if(!['useRosterCount','fitDeck','loadGroup','clearRoster','deal'].includes(el.id))el.disabled=false});if(!gameStarted)$('manualNightMode').disabled=selectedVersion==='custom'}
 
 let recommendN=15,recommendLevel='balanced',manualN=false,editScores=false;
 function actualCount(){return players.length}
 function scoreOf(a){return a.reduce((sum,r)=>sum+r[2]*r[3],0)}
 function signed(n){return (n>0?'+':'')+n}
-function readDeckFor(v){try{const all=JSON.parse(localStorage.getItem('ww-roledecks-v5')||'{}');const a=all[v];if(Array.isArray(a)&&a.length&&a.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&['v','w','i'].includes(r[1])&&Number.isFinite(r[2])&&Number.isInteger(r[3])&&r[3]>=0&&r[3]<=75))return a}catch(e){}return structuredClone(presets[v].deck)}
+function readDeckFor(v){
+ let d=structuredClone(presets[v].deck);
+ try{const all=JSON.parse(localStorage.getItem('ww-roledecks-v5')||'{}');if(validDeck(all[v]))d=all[v]}catch(e){}
+ // Extend the library without changing any existing deck count or user score.
+ if(v!=='custom')for(const role of WWRules.profile(v).roles)if(!d.some(r=>r[0]===role.name))d.push([role.name,role.team,role.score,0]);
+ return d
+}
 function rememberDeck(){try{const all=JSON.parse(localStorage.getItem('ww-roledecks-v5')||'{}')||{};all[selectedVersion]=deck;localStorage.setItem('ww-roledecks-v5',JSON.stringify(all))}catch(e){}}
-function basicWolves(n){return n<=8?1:n<=11?2:n<=15?3:Math.max(3,Math.round(n/5))}
+function basicWolves(n){return WWRules.thresholds(n)}
 function getRecommendation(n,level){
  const d=structuredClone(deck).map(r=>[r[0],r[1],r[2],0,...r.slice(4)]),idx=x=>d.findIndex(r=>r[0]===x);
  const kW=idx('มนุษย์หมาป่า'),kS=idx('หมอดู'),kV=idx('ชาวบ้าน');
  if(kW<0||kS<0||kV<0)return null;
- if(n<5){d[kV][3]=n;return {cards:d,description:'ผู้เล่น 1–4 คน: ไม่แนะนำเกม Werewolf มาตรฐาน ชุดตั้งต้นนี้มีแต่ชาวบ้านสำหรับจัด Custom เอง ไม่ใช่ชุดพร้อมเล่น',warning:true}}
+ if(n<5){if(selectedVersion==='extreme'&&n>=3){d[kW][3]=1;d[kV][3]=n-1;return {cards:d,description:'ชุดขนาดเล็ก 3–4 คนตามตัวอย่าง Extreme (ไม่รวม Moderator)',warning:true}}d[kV][3]=n;return {cards:d,description:'ผู้เล่น 1–4 คน: ไม่แนะนำเกม Werewolf มาตรฐาน ชุดสำหรับจัด Custom เอง',warning:true}}
  const w=basicWolves(n);d[kW][3]=w;d[kS][3]=1;d[kV][3]=n-w-1;
- const isBasic=level==='beginner';
+ const isBasic=level==='beginner'||n===5;
  if(isBasic)return {cards:d,description:n>=6&&n<=15&&selectedVersion!=='pact'?'สัดส่วนมือใหม่อ้างอิงคู่มือ Ultimate Werewolf (6–15 คน)':'ชุดพื้นฐานแนะนำเบื้องต้น ไม่ใช่สูตรทางการของทุกเวอร์ชัน'};
- const choices=selectedVersion==='pact'?['บอดี้การ์ด (Defender)','นายพราน','แม่มด','ผู้อาวุโส','คิวปิด','เด็กป่า','เด็กหญิง']:level==='balanced'?['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง']:['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง','คิวปิด','เมสัน','ผู้ช่วยหมอดู','ลูกหมาป่า (Wolf Cub)','มนุษย์หมาป่าขาว'];
+ const choices=selectedVersion==='pact'?(level==='balanced'?['บอดี้การ์ด (Defender)','นายพราน','แม่มด','คิวปิด']:['บอดี้การ์ด (Defender)','นายพราน','แม่มด','ผู้อาวุโส','คิวปิด','เด็กป่า','เด็กหญิง']):level==='balanced'?['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง']:['บอดี้การ์ด','นายพราน','ผู้ป่วยติดเชื้อ (Diseased)','ผู้ป่วยติดเชื้อ','ผู้ต้องคำสาป','แม่มด','เจ้าชาย (Prince)','เจ้าหญิง','คิวปิด','เมสัน','ผู้ช่วยหมอดู','ลูกหมาป่า (Wolf Cub)','มนุษย์หมาป่าขาว'];
  const list=[...new Set(choices)].map(x=>idx(x)).filter(i=>i>=0);
  const minimumPlain=Math.max(2,Math.ceil(n*(level==='balanced'?.32:.22)));
  const target=Math.max(0,Math.min(n-w-1-minimumPlain,level==='balanced'?Math.max(1,Math.round(n/4)):Math.max(2,Math.round(n*.48))));
- let best=structuredClone(d),bestCost=Infinity;
+ // Search role subsets using counts rather than cloning the full library each time.
+ const baseScore=scoreOf(d);
+ let bestMask=0,bestCost=Infinity;
  for(let mask=0;mask<(1<<list.length);mask++){
-  const cand=structuredClone(d);let specials=0,legal=true;
+  let wolves=w,plain=n-w-1,specials=0,score=baseScore,legal=true;
   for(let j=0;j<list.length;j++)if(mask&(1<<j)){
-   const i=list[j],r=cand[i],ct=r[0]==='เมสัน'?2:1;
-   if(r[1]==='w'){if(cand[kW][3]<2){legal=false;break}cand[kW][3]--;r[3]=1;specials++}
-   else{cand[kV][3]-=ct;r[3]=ct;specials+=ct}
+   const r=d[list[j]],ct=r[0]==='เมสัน'?2:1;
+   if(r[1]==='w'){if(wolves<2){legal=false;break}wolves--;specials++;score+=r[2]-d[kW][2]}
+   else{plain-=ct;specials+=ct;score+=ct*(r[2]-d[kV][2])}
   }
-  if(!legal||cand[kV][3]<minimumPlain||specials>target+1)continue;
-  const score=Math.abs(scoreOf(cand));
-  const cost=Math.abs(specials-target)*3+(selectedVersion==='pact'?0:score*2)+mask*.0000001;
-  if(cost<bestCost){best=cand;bestCost=cost}
+  if(!legal||plain<minimumPlain||specials>target+1)continue;
+  const cost=Math.abs(specials-target)*3+(selectedVersion==='pact'?0:Math.abs(score)*2)+mask*.0000001;
+  if(cost<bestCost){bestMask=mask;bestCost=cost}
+ }
+ const best=structuredClone(d);
+ for(let j=0;j<list.length;j++)if(bestMask&(1<<j)){
+  const r=best[list[j]],ct=r[0]==='เมสัน'?2:1;
+  if(r[1]==='w'){best[kW][3]--;r[3]=1}else{best[kV][3]-=ct;r[3]=ct}
  }
  return {cards:best,description:selectedVersion==='pact'?'ชุดทดลองตามจำนวนคนและบทใน The Pact (ไม่มีคะแนนสมดุลทางการ)':'ชุดแนะนำโดยประมาณ เลือกบทที่เหมาะกับขนาดวงและพยายามให้คะแนนเข้าใกล้ 0 ไม่ใช่การการันตีอัตราชนะ'};
 }
@@ -292,7 +343,7 @@ function refreshBuilder(){
  $('recommendPreview').innerHTML=rec?rec.cards.filter(r=>r[3]>0).map(r=>teamTag(r[1],r[0]+' ×'+r[3])).join(''):'';
  $('recommendScore').textContent=rec&&!(selectedVersion==='pact'&&!deck.some(r=>r[2]!==0))?(n<5?'คะแนนชุดทดสอบ ':'คะแนนชุดแนะนำ ')+signed(scoreOf(rec.cards)):'';
  $('fitDeck').textContent=n<5?'ตั้งชุด Custom '+n+' ใบ':'ใช้ชุดแนะนำ '+n+' คน';$('fitDeck').disabled=!rec;
- $('editScores').textContent=editScores?'เสร็จแล้ว':'แก้คะแนนบท';
+ $('editScores').textContent=editScores?'เสร็จแล้ว':'แก้คะแนน / ฝ่าย';
 }
 
 try{const raw=JSON.parse(localStorage.getItem('ww-user-groups-v4')||'{}');if(raw&&typeof raw==='object'&&!Array.isArray(raw))groups=Object.assign(Object.create(null),Object.fromEntries(Object.entries(raw).filter(([k,v])=>k&&Array.isArray(v)&&v.every(x=>typeof x==='string'))))}catch(e){}
@@ -313,73 +364,304 @@ const customDeck=structuredClone(baseDeck);
 const coreDeck=[['มนุษย์หมาป่า','w',-6,3],['หมอดู','v',7,1],['บอดี้การ์ด','v',3,1],['นายพราน','v',3,1],['ผู้ต้องคำสาป','v',-3,1],['ผู้ป่วยติดเชื้อ (Diseased)','v',3,1],['ชาวบ้าน','v',1,7],['แม่มด','v',4,0],['เจ้าชาย (Prince)','v',3,0],['ลูกหมาป่า (Wolf Cub)','w',-8,0],['คิวปิด','v',-3,0],['เมสัน','v',2,0],['ผู้ช่วยหมอดู','v',4,0]];
 const pactDeck=[['มนุษย์หมาป่า','w',0,3],['หมอดู','v',0,1],['บอดี้การ์ด (Defender)','v',0,1],['แม่มด','v',0,1],['นายพราน','v',0,1],['คิวปิด','v',0,1],['ผู้อาวุโส','v',0,1],['ชาวบ้าน','v',0,6],['มนุษย์หมาป่าขาว','i',0,0],['เด็กหญิง','v',0,0],['เด็กป่า','v',0,0]];
 const presets={
- deluxe:{label:'Ultimate Werewolf Deluxe (TH)',desc:'ชุดเริ่มต้น 15 คน · อิงบทหลัก Ultimate Werewolf ไม่ใช่ไลบรารี Deluxe ทุกใบ',deck:coreDeck},
- extreme:{label:'Ultimate Werewolf Extreme',desc:'ชุดเริ่มต้นจากบทพื้นฐานร่วมกัน · บทเฉพาะ Extreme ยังไม่ครบ',deck:coreDeck},
- pact:{label:'Miller’s Hollow: The Pact',desc:'ชุดเริ่มต้นตามตระกูล The Pact · ไม่มีคะแนนสมดุล Ultimate',deck:pactDeck},
- custom:{label:'Meth’s Custom Deck',desc:'ชุดเดิมของพ่อ 11 บท 15 ใบ เก็บชื่อและจำนวนเดิมทั้งหมด',deck:customDeck}
+ deluxe:{label:WWRules.profile('deluxe').label,desc:WWRules.profile('deluxe').description,deck:coreDeck},
+ extreme:{label:WWRules.profile('extreme').label,desc:WWRules.profile('extreme').description,deck:coreDeck},
+ pact:{label:WWRules.profile('pact').label,desc:WWRules.profile('pact').description,deck:pactDeck},
+ custom:{label:WWRules.profile('custom').label,desc:WWRules.profile('custom').description,deck:customDeck}
 };
 let selectedVersion='deluxe';
 try {const saved=localStorage.getItem('ww-concept-version-v3');if(presets[saved])selectedVersion=saved}catch(e){}
 function setVersion(v){if(!presets[v]||v===selectedVersion)return;if(gameStarted){$('versionSelect').value=selectedVersion;return}const names=players.map(p=>p.n);selectedVersion=v;try{localStorage.setItem('ww-concept-version-v3',v)}catch(e){}reset(names);changeTab('setup')}
-function getNightSteps(){
- const on=n=>players.some(p=>p.role===n);
- const has=n=>players.some(p=>p.role===n&&!p.dead);
- const basic=[['ทุกคน','ทุกคนหลับตา']];
- if(selectedVersion!=='custom'&&round===1&&on('คิวปิด'))basic.push(['คิวปิด','เลือกคู่รัก 2 คนตามการ์ด (บันทึกไว้เองในรอบทดสอบนี้)']);
- if(selectedVersion!=='custom'&&round===1&&on('เมสัน'))basic.push(['เมสัน','สมาชิกเมสันลืมตาเพื่อรู้จักกัน']);
- if(selectedVersion==='pact'){
-  if(on('หมอดู'))basic.push(['หมอดู','เลือกตรวจสอบบทบาทของผู้เล่น']);
-  if(on('บอดี้การ์ด (Defender)'))basic.push(['บอดี้การ์ด (Defender)','เลือกคนปกป้อง ห้ามซ้ำคนเดิมติดกัน']);
-  if(on('มนุษย์หมาป่า')||on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่า','หมาป่ารวมตัวและเลือกเหยื่อ']);
-  if(round%2===0&&has('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่าขาว','เลือกกำจัดหมาป่าได้หนึ่งคนตามกติกา The Pact']);
-  if(on('แม่มด'))basic.push(['แม่มด','พิจารณายาช่วยชีวิตและยาพิษตามจำนวนที่เหลือ']);
- }else{
-  if(on('บอดี้การ์ด')&&selectedVersion!=='custom')basic.push(['บอดี้การ์ด','เลือกปกป้องผู้เล่นคนอื่น ห้ามคนเดิมสองคืนติด']);
-  if(on('มนุษย์หมาป่า')||on('ลูกหมาป่า (Wolf Cub)')||on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่า','หมาป่าลืมตาและเลือกเหยื่อตามกติกาของชุด']);
-  if(selectedVersion==='custom'&&on('มนุษย์หมาป่าขาว'))basic.push(['มนุษย์หมาป่าขาว','ใช้ความสามารถตามการ์ดจริงของกลุ่มพ่อ']);
-  if(on('บอดี้การ์ด')&&selectedVersion==='custom')basic.push(['บอดี้การ์ด','เลือกปกป้องหนึ่งคน ห้ามซ้ำคนเดิมติดกัน']);
-  if(on('หมอดู'))basic.push(['หมอดู','เลือกตรวจสอบว่าเป็นหมาป่าหรือไม่']);
-  if(on('ผู้ต้องคำสาป')&&selectedVersion!=='custom')basic.push(['ผู้ต้องคำสาป','แจ้งสถานะฝ่ายตามผลของคืนล่าสุด โดยอิงคู่มือ']);
-  if(on('แม่มด'))basic.push(['แม่มด','ตรวจเหยื่อและพิจารณาใช้ยา ตามกติกาการ์ด']);
- }
- basic.push(['ทุกคน','ทุกคนลืมตา ประกาศผลที่ Moderator ตรวจแล้ว']);
- return basic;
-}
-
+function getNightSteps(){return gameStarted&&engine.plan.length?engine.plan:[{id:'sleep',kind:'sleep',role:'ทุกคน',prompt:'ทุกคนหลับตา',actors:[],max:0},{id:'dawn',kind:'dawn',role:'สรุปผลรุ่งเช้า',prompt:'ตรวจผลก่อนประกาศ',actors:[],max:0}]}
 const nameOnly=p=>p.n;
-const safe=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));const role=p=>deck.find(r=>r[0]===p.role),isWolf=p=>role(p)?.[1]==='w';
+const safe=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));const role=p=>deck.find(r=>r[0]===p.role),isWolf=p=>actualTeam(p)==='w';
 const TEAM_LABEL=Object.freeze({v:'ชาวบ้าน',w:'หมาป่า',i:'อิสระ'});
 function teamTag(team,label){if(!Object.hasOwn(TEAM_LABEL,team))return '';return '<span class="tag team-tag team-'+team+'" title="ฝ่าย'+TEAM_LABEL[team]+'" aria-label="'+safe(label?String(label)+' · ฝ่าย'+TEAM_LABEL[team]:'ฝ่าย'+TEAM_LABEL[team])+'">'+safe(label||'ฝ่าย'+TEAM_LABEL[team])+'</span>'}
 function teamForRole(name){return deck.find(r=>r[0]===name)?.[1]||''}
-function reset(names=[]){deck=readDeckFor(selectedVersion);manualN=false;players=names.map(newPlayer);gameStarted=false;gameId=null;startedAt=null;resumeNotice=false;step=0;round=1;phase='night';nightSteps=getNightSteps();events=[];undoStack=[];target=null;showRoles=true;filter='all';activeTab='setup';timerPreset=3;resetClock();render()}
-function snap(){undoStack.push(JSON.stringify({deck,players,events,step,round,phase,target}));if(undoStack.length>40)undoStack.shift()}
-function log(text,icon='✓'){events.push({text,icon,time:'คืน '+round+' · '+(phase==='night'?'กลางคืน':'กลางวัน')})}
-function undo(){if(!undoStack.length)return;const x=JSON.parse(undoStack.pop());if(x.phase!==phase)pauseTimer();({deck,players,events,step,round,phase,target}=x);render()}
+/* Game flow & archive, with explicit Moderator review for unsupported rules. */
+let engine=WWRules.newState(), archiveSelection=null, archiveWarning='', roleSearch='', roleFilter='all', finishPrompt=false;
+const ARCHIVE_KEY='ww-completed-games-v1';
+const WINNERS={v:'ชาวบ้าน',w:'หมาป่า',i:'อิสระ',draw:'เสมอ',abandoned:'ยุติเกม'};
+const playerById=id=>players.find(p=>p.id===id);
+const playerName=id=>playerById(id)?.n||'ไม่ทราบชื่อ';
+const namesOf=ids=>ids.map(playerName).join(', ');
+const actualTeam=p=>WWRules.teamFor(deck,p);
+const currentStep=()=>engine.plan[step]||{id:'sleep',kind:'sleep',role:'ทุกคน',prompt:'ทุกคนหลับตา',actors:[],max:0};
+const alivePlayers=()=>players.filter(p=>!p.dead);
+const isFinished=()=>!!engine.winner;
+function validEngine(x){
+ return x&&Array.isArray(x.plan)&&x.plan.every(s=>s&&typeof s.id==='string'&&typeof s.kind==='string'&&typeof s.role==='string'&&typeof s.prompt==='string'&&Array.isArray(s.actors)&&Number.isInteger(s.max)&&s.max>=0&&s.max<=75)&&x.actions&&typeof x.actions==='object'&&!Array.isArray(x.actions)&&Object.values(x.actions).every(a=>a&&Array.isArray(a.targets)&&Array.isArray(a.actors)&&typeof a.kind==='string')&&['draft','healUsed','poisonUsed','lovers','princeUsed','pendingHunters','runoff'].every(k=>Array.isArray(x[k]))&&x.guardLast&&typeof x.guardLast==='object'&&(!x.winner||['v','w','i','draw'].includes(x.winner))&&Number.isInteger(x.voteRound)&&x.voteRound>=1;
+}
+function moveNightStep(i,delta){if(!gameStarted||phase!=='night'||step!==0||isFinished())return;const j=i+delta,plan=engine.plan,a=plan[i];if(j<1||j>=plan.length-1||i<1||i>=plan.length-1||!(a.kind==='manual'||engine.manualNight||selectedVersion==='custom'))return;snap();[plan[i],plan[j]]=[plan[j],plan[i]];render()}
+function newNight(){
+ engine.actions={};engine.draft=[];engine.morning=null;engine.morningOverride=null;engine.migrated=false;engine.voteRound=1;engine.runoff=[];engine.voteResolved=false;
+ engine.plan=WWRules.planNight(selectedVersion,deck,players,round,engine);step=0;target=null;finishPrompt=false
+}
+function repairEngineAfterRestore(saved){
+ if(validEngine(saved)){engine={...WWRules.newState(),...saved};if(gameStarted&&phase==='night'&&(!engine.plan.length||step>=engine.plan.length)){engine.migrated=true;engine.plan=[{id:'dawn',kind:'dawn',role:'สรุปผลรุ่งเช้า',prompt:'ตรวจผลเกมก่อนอัปเกรดด้วยตนเอง',actors:[],max:0}];step=0;target=null;engine.draft=[]}return}
+ engine=WWRules.newState();
+ if(gameStarted){engine.migrated=true;engine.plan=[{id:'dawn',kind:'dawn',role:'สรุปผลรุ่งเช้า',prompt:'เกมนี้เริ่มก่อนมี Night Engine: ตรวจผลของคืนนี้เองก่อนเข้าสู่กลางวัน',actors:[],max:0}];step=0;target=null}
+}
+function selectedIndices(ids){return ids.map(id=>players.findIndex(p=>p.id===id)).filter(i=>i>=0)}
+function recordAction(s,ids){
+ if(!WWRules.addAction(selectedVersion,deck,players,round,engine,s,ids))return false;
+ return true
+}
+function advanceNight(skip=false){
+ if(!gameStarted||isFinished()||phase!=='night')return;
+ const s=currentStep();if(s.kind==='dawn'){if(!skip)applyMorning();return}
+ const ids=skip?[]:[...engine.draft];
+ if(!WWRules.validateAction(selectedVersion,deck,players,round,engine,s,ids)){alert(s.kind==='cupid'?'เลือกคู่รัก 2 คน หรือกดข้าม':'เลือกเป้าหมายที่ถูกต้อง');return}
+ if(!skip&&s.max>0&&!ids.length){alert('เลือกเป้าหมายก่อน หรือกดข้ามหากไม่มีการใช้ความสามารถ');return}
+ snap();if(!recordAction(s,ids))return;
+ let detail=ids.length?' · '+namesOf(ids):skip?' · ข้าม':' · เสร็จแล้ว';
+ if(s.kind==='seer'&&ids.length){const p=playerById(ids[0]);if(s.manual)detail+=' · ตรวจเอง';else detail+=' · '+(selectedVersion==='pact'?p.role:WWRules.seerWolf(selectedVersion,deck,p)?'เป็นหมาป่า':'ไม่ใช่หมาป่า')}
+ log(s.role+detail,'🌙',{stepId:s.id,kind:s.kind,actorIds:s.actors,targetIds:ids,manual:!!s.manual,skipped:skip});
+ target=null;engine.draft=[];step=Math.min(step+1,engine.plan.length-1);render()
+}
+function backNight(){
+ if(!gameStarted||phase!=='night'||isFinished()||step===0)return;
+ if(undoStack.length){undo();return}
+ // recovery path after storage history truncation: discard the most recent action
+ const prev=engine.plan[step-1];if(confirm('กลับไปแก้ขั้นตอนก่อนหน้า?')){delete engine.actions[prev.id];engine.morningOverride=null;engine.draft=[];target=null;step--;render()}
+}
+function renderNightUI(){
+ const s=currentStep();$('round').textContent='คืนที่ '+round;$('stepNo').textContent=(step+1)+' / '+Math.max(1,engine.plan.length)+' ขั้นตอน';$('progress').style.width=((step+1)/Math.max(1,engine.plan.length)*100)+'%';$('roleTitle').textContent=s.role;
+ const actor=playerById(s.actors[0]);$('nightRoleTeam').innerHTML=s.kind==='wolf'?teamTag('w'):actor?teamTag(actualTeam(actor)):'';
+ const customRow=actor?deck.find(r=>r[0]===actor.role):null,desc=customRow?.[6]||WWRules.roleFor(selectedVersion,actor?.role)?.desc||'';
+ $('cue').textContent=s.prompt+(s.kind==='manual'&&desc?' · '+desc:'');$('actors').textContent=s.kind==='sleep'||s.kind==='dawn'?'ทุกคน':showRoles?(namesOf(s.actors)||'ไม่มีผู้เล่น'):'ซ่อนไว้';
+ const dawn=s.kind==='dawn';$('dawnPanel').classList.toggle('hidden',!dawn);$('targetsWrap').classList.toggle('hidden',dawn||s.max===0);$('skipStep').classList.toggle('hidden',dawn||s.max===0);
+ $('back').disabled=step===0||isFinished();$('next').disabled=isFinished();$('next').textContent=dawn?'ยืนยันผล → กลางวัน':s.max===0?'ขั้นตอนถัดไป':'ยืนยัน / ไปบทถัดไป';
+ if(dawn){$('actionInfo').classList.toggle('hidden',true);renderDawn();return}
+ const legal=WWRules.eligible(selectedVersion,deck,players,round,engine,s);
+ $('targets').innerHTML=legal.map(p=>'<button data-target="'+players.indexOf(p)+'" class="'+(engine.draft.includes(p.id)?'selected':'')+'">'+safe(p.n)+'</button>').join('')||'<p class="muted">ไม่มีเป้าหมายที่ใช้ได้ · กดข้ามได้</p>';
+ let info=s.manual?'Manual: จดการเลือกเท่านั้น ตรวจผลตามกติกาจริงที่ Dawn':'';
+ if((s.kind==='heal'||s.kind==='poison')&&!s.manual){const used=(s.kind==='heal'?engine.healUsed:engine.poisonUsed).includes(s.actors[0]);info=used?'ยานี้ถูกใช้ไปแล้ว':s.kind==='heal'?'ยาช่วยชีวิตเหลือ 1 ครั้ง · เหยื่อที่ช่วยได้: '+(namesOf(legal.map(p=>p.id))||'ไม่มี'):'ยาพิษเหลือ 1 ครั้ง · สามารถข้ามได้'}
+ if(s.kind==='guard'&&engine.guardLast[s.actors[0]]?.round===round-1)info='คืนก่อนป้องกัน '+playerName(engine.guardLast[s.actors[0]].id)+'; เลือกคนเดิมซ้ำไม่ได้';
+ if(s.kind==='cursed-status'&&actor&&showRoles)info=actualTeam(actor)==='w'?'แจ้งเป็นหมาป่าแล้ว':'ยังอยู่ฝ่ายชาวบ้าน';
+ if(s.kind==='seer'&&engine.draft.length){const p=playerById(engine.draft[0]);if(p)info=s.manual?'ตรวจผลเองตามการ์ด':showRoles?(selectedVersion==='pact'?'ผลตรวจ: '+p.role:'ผลตรวจ: '+(WWRules.seerWolf(selectedVersion,deck,p)?'เป็นหมาป่า':'ไม่ใช่หมาป่า')):'ผลตรวจถูกซ่อน'}
+ $('actionInfo').textContent=info;$('actionInfo').classList.toggle('hidden',!info)
+}
+function getDawn(){
+ const result=WWRules.resolveNight(selectedVersion,deck,players,round,engine);
+ if(!engine.morningOverride){const deaths=new Set(result.deaths);if(WWRules.profile(selectedVersion).couple&&result.state.lovers.some(id=>deaths.has(id)))for(const id of result.state.lovers)if(playerById(id)&&!playerById(id).dead)deaths.add(id);engine.morningOverride={deaths:[...deaths],converts:[...result.converts]}}
+ return result
+}
+function renderDawn(){
+ const result=getDawn(),o=engine.morningOverride;
+ $('dawnSummary').innerHTML='<b>ผู้ที่จะประกาศว่าเสียชีวิต '+o.deaths.length+' คน</b><p>'+safe(namesOf(o.deaths)||'ไม่มีผู้เสียชีวิต')+'</p>'+(result.converts.length&&showRoles?'<p>ผู้ต้องคำสาปที่อาจเปลี่ยนฝ่าย: '+safe(namesOf(result.converts))+'</p>':'');
+ $('dawnList').innerHTML=alivePlayers().map(p=>'<button data-dawn="'+players.indexOf(p)+'" class="'+(o.deaths.includes(p.id)?'selected':'')+'">'+safe(p.n)+'</button>').join('');
+ $('conversionList').innerHTML=showRoles&&result.converts.length?'<p class="engine-caption">ยืนยันการเปลี่ยนฝ่าย (เลือกได้)</p>'+result.converts.map(id=>'<button class="full '+(o.converts.includes(id)?'primary':'quiet')+'" data-convert="'+players.findIndex(p=>p.id===id)+'">'+(o.converts.includes(id)?'✓ ':'')+safe(playerName(id))+' → หมาป่า</button>').join(''):'';
+ $('dawnNotes').textContent=(showRoles?result.notes:result.notes.filter(x=>!x.includes('รอดจากการป้องกันหรือยา'))).join(' · ')||'ทบทวนผลจากการ์ดจริงก่อนยืนยัน';
+}
+function applyMorning(){
+ if(!engine.morningOverride)getDawn();const result=WWRules.resolveNight(selectedVersion,deck,players,round,engine),o=engine.morningOverride;
+ if(!confirm('ยืนยันผลรุ่งเช้า '+o.deaths.length+' คน?'))return;
+ snap();
+ for(const key of ['guardLast','healUsed','poisonUsed','lovers','skipWolfRound','bonusWolfRound'])engine[key]=result.state[key];
+ const d=new Set(o.deaths);for(const id of o.converts){const p=playerById(id);if(p&&!p.dead&&!d.has(id)){p.teamOverride='w';log('เปลี่ยนฝ่าย '+p.n+' → หมาป่า','🐺',{playerId:id})}}
+ const eliminated=WWRules.eliminate(selectedVersion,deck,players,round,engine,o.deaths,'night');
+ engine.morning={deaths:eliminated,proposed:result.deaths,converts:[...o.converts],notes:[...result.notes]};
+ log(eliminated.length?'รุ่งเช้า: '+namesOf(eliminated)+' ออกจากเกม':'รุ่งเช้า: ไม่มีผู้เสียชีวิต','☀️',{kind:'dawn',ids:eliminated,proposed:result.deaths});
+ phase='day';engine.voteResolved=false;engine.voteRound=1;engine.runoff=[];engine.draft=[];target=null;resetClock();render()
+}
+function onTarget(i){
+ const p=players[i],s=currentStep();if(!p||phase!=='night'||isFinished()||s.kind==='dawn'||!WWRules.eligible(selectedVersion,deck,players,round,engine,s).some(x=>x.id===p.id))return;
+ if(engine.draft.includes(p.id))engine.draft=engine.draft.filter(id=>id!==p.id);
+ else if(s.max===1)engine.draft=[p.id];else if(engine.draft.length<s.max)engine.draft.push(p.id);
+ target=engine.draft.length?players.findIndex(x=>x.id===engine.draft[engine.draft.length-1]):null;render()
+}
+function toggleDawn(i){const p=players[i];if(!p||p.dead||currentStep().kind!=='dawn')return;getDawn();const a=engine.morningOverride.deaths,linked=WWRules.profile(selectedVersion).couple&&getDawn().state.lovers.includes(p.id)?getDawn().state.lovers.filter(id=>playerById(id)&&!playerById(id).dead):[p.id];engine.morningOverride.deaths=a.includes(p.id)?a.filter(id=>!linked.includes(id)):[...new Set([...a,...linked])];render()}
+function toggleConvert(i){const p=players[i];if(!p||currentStep().kind!=='dawn'||!showRoles||!getDawn().converts.includes(p.id))return;const a=engine.morningOverride.converts;engine.morningOverride.converts=a.includes(p.id)?a.filter(id=>id!==p.id):[...a,p.id];render()}
+function clearVotes(){if(players.some(p=>p.vote)){snap();players.forEach(p=>p.vote=0);render()}}
+function voteChange(i,delta){
+ const p=players[i];if(!gameStarted||phase!=='day'||engine.voteResolved||engine.pendingHunters.length||isFinished()||!p||p.dead||engine.runoff.length&&!engine.runoff.includes(p.id))return;
+ const total=alivePlayers().reduce((n,p)=>n+p.vote,0);const v=Math.max(0,p.vote+delta);if(v!==p.vote&&(delta<0||total<alivePlayers().length)){snap();p.vote=v;render()}
+}
+function renderDayUI(){
+ const pending=engine.pendingHunters.length>0,finished=isFinished(),day=phase==='day';
+ $('dayRound').textContent='วันที่ '+round;$('dayAnnouncement').textContent=engine.morning?engine.morning.deaths.length?'ประกาศรุ่งเช้า: '+namesOf(engine.morning.deaths):'ประกาศรุ่งเช้า: ไม่มีผู้เสียชีวิต':'เริ่มอภิปรายเมื่อ Moderator ตรวจผลแล้ว';
+ const valid=alivePlayers().filter(p=>!engine.runoff.length||engine.runoff.includes(p.id)),total=valid.reduce((n,p)=>n+p.vote,0),max=alivePlayers().length;
+ const blocked=engine.voteResolved||pending||finished;
+ $('votes').innerHTML=valid.map(p=>'<div class="vote-row"><b>'+safe(p.n)+'</b><button data-vote="'+players.indexOf(p)+'" data-delta="-1" aria-label="ลดโหวต" '+(blocked||!p.vote?'disabled':'')+'>−</button><span>'+p.vote+'</span><button data-vote="'+players.indexOf(p)+'" data-delta="1" aria-label="เพิ่มโหวต" '+(blocked||total>=max?'disabled':'')+'>+</button></div>').join('')||'<p class="muted">ไม่มีผู้เล่นที่โหวตได้</p>';
+ $('totalVotes').textContent=total+'/'+max+' โหวต';$('voteInfo').textContent=engine.voteResolved?'ยืนยันผลโหวตรอบนี้แล้ว':pending?'รอจัดการความสามารถหลังเสียชีวิต':'รอบที่ '+engine.voteRound+' · รวมได้ไม่เกิน '+max+' โหวต · ผู้ที่ไม่โหวตนับเป็นงดออกเสียง';
+ const tie=WWRules.tally(players,engine.runoff);$('tiePanel').classList.toggle('hidden',blocked||tie.length<2);$('tieNames').textContent='คะแนนเสมอ: '+namesOf(tie)+(engine.voteRound>1?' · เลือกวิธีตัดสินตามกติกากลุ่ม หรือไม่ประหาร':'');
+ $('runoffVote').textContent=engine.voteRound>1?'โหวตใหม่ในกลุ่มที่เสมอ':'เปิดโหวตรอบสอง';$('tieChoice').innerHTML=engine.voteRound>1?tie.map(id=>'<button data-tie="'+players.findIndex(p=>p.id===id)+'">ตัดสิน: '+safe(playerName(id))+'</button>').join(''):'';$('lynch').disabled=blocked||tie.length!==1;$('clearVotes').disabled=blocked||total===0;$('skipVote').disabled=blocked;$('nextNight').disabled=!engine.voteResolved||pending||finished;
+ $('startTimer').disabled=pending||finished;$('resetTimer').disabled=finished;
+ $('hunterPanel').classList.toggle('hidden',!day||!pending||finished);if(day&&pending&&!finished){$('hunterTitle').textContent='นายพราน: '+playerName(engine.pendingHunters[0]);$('hunterTargets').innerHTML=alivePlayers().map(p=>'<button data-hunter="'+players.indexOf(p)+'">'+safe(p.n)+'</button>').join('')}
+ const candidate=day&&showRoles?WWRules.winCandidate(selectedVersion,deck,players,engine):null;
+ const showWin=gameStarted&&(finished||day&&!pending&&(candidate||finishPrompt));
+ $('winPanel').classList.toggle('hidden',!showWin);$('winChoices').classList.toggle('hidden',finished);$('finishGame').classList.toggle('hidden',finished||pending||!!candidate||finishPrompt);
+ $('winTitle').textContent=finished?'จบเกมแล้ว':'ตรวจเงื่อนไขชนะ';$('winTag').textContent=finished?WINNERS[engine.winner]:candidate?'เป็นไปได้: '+WINNERS[candidate]:'Moderator';$('winTag').className='tag '+(finished||candidate?'green':'');
+ $('winDescription').textContent=finished?'ผลเกม: '+WINNERS[engine.winner]+' · บันทึกประวัติไว้ในเครื่องนี้':candidate?'ระบบพบเงื่อนไขที่อาจทำให้ '+WINNERS[candidate]+' ชนะ ตรวจบทพิเศษและยืนยันผลก่อนจบเกม':'เลือกผลตามการ์ดจริงของกลุ่ม ระบบจะไม่ปิดเกมโดยอัตโนมัติ';
+ $('dayPanel').classList.toggle('hidden',!day||finished)
+}
+function startRunoff(){
+ if(engine.voteResolved||engine.pendingHunters.length||phase!=='day'||isFinished())return;const tie=WWRules.tally(players,engine.runoff);if(tie.length<2)return;
+ snap();engine.voteRound++;engine.runoff=tie;players.forEach(p=>p.vote=0);log('เปิดโหวตรอบ '+engine.voteRound+': '+namesOf(tie),'⚖');render()
+}
+function decideVote(tieIndex=null){
+ if(engine.voteResolved||engine.pendingHunters.length||phase!=='day'||isFinished())return;const win=WWRules.tally(players,engine.runoff);if(tieIndex===null&&win.length!==1)return;if(tieIndex!==null&&(engine.voteRound<2||win.length<2||!win.includes(players[tieIndex]?.id)))return;const p=tieIndex===null?playerById(win[0]):players[tieIndex];if(!confirm('ให้ '+p.n+' ออกจากเกม ('+p.vote+' โหวต)?'))return;
+ snap();const k=WWRules.kindFor(selectedVersion,p);
+ if(selectedVersion!=='custom'&&k==='prince'&&!engine.princeUsed.includes(p.id)){engine.princeUsed.push(p.id);log(p.n+' รอดจากการโหวตด้วยความสามารถเจ้าชาย · ตรวจการ์ดจริง','⚖')}
+ else{const died=WWRules.eliminate(selectedVersion,deck,players,round,engine,[p.id],'vote');log('ประหาร: '+namesOf(died)+' ('+p.vote+' โหวต)','⚖',{kind:'vote',ids:died})}
+ engine.voteResolved=true;pauseTimer();players.forEach(p=>p.vote=0);render()
+}
+function skipVoting(){
+ if(engine.voteResolved||engine.pendingHunters.length||phase!=='day'||isFinished())return;if(!confirm('ยืนยันว่าไม่มีผู้เล่นถูกประหารวันนี้?'))return;
+ snap();engine.voteResolved=true;pauseTimer();players.forEach(p=>p.vote=0);log('ไม่มีการประหารวันนี้','⚖');render()
+}
+function hunterAction(i){
+ if(!engine.pendingHunters.length||phase!=='day'||isFinished())return;const p=players[i];if(i!==null&&(!p||p.dead))return;
+ if(!confirm(i===null?'ข้ามความสามารถนายพราน?':'ยืนยันเป้าหมายนายพราน: '+p.n+'?'))return;
+ snap();const actor=engine.pendingHunters.shift();const d=i===null?[]:WWRules.eliminate(selectedVersion,deck,players,round,engine,[p.id],'hunter');log('นายพราน '+playerName(actor)+(d.length?' → '+namesOf(d):' ข้าม'),'🏹',{kind:'hunter',actorId:actor,ids:d});render()
+}
+function nextRound(){
+ if(phase!=='day'||!engine.voteResolved||engine.pendingHunters.length||isFinished())return;
+ if(WWRules.winCandidate(selectedVersion,deck,players,engine)&&!confirm('อาจมีผู้ชนะแล้ว ต้องการเล่นคืนถัดไปหรือไม่?'))return;
+ snap();round++;phase='night';resetClock();players.forEach(p=>p.vote=0);newNight();log('เริ่มคืนที่ '+round,'🌙');render()
+}
+function readArchive(){try{const a=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.gameId==='string'&&Array.isArray(x.players)&&Array.isArray(x.events)):[]}catch(e){archiveWarning='อ่านประวัติไม่ได้';return []}}
+function gameRecord(winner=engine.winner||'ongoing'){
+ return {schema:1,gameId,version:selectedVersion,startedAt,finishedAt:engine.finishedAt||Date.now(),winner,round,phase,players:structuredClone(players),deck:structuredClone(deck),events:structuredClone(events)}
+}
+function archiveCurrent(winner){
+ if(!gameId||storageConflict)return false;
+ try{const a=readArchive(),record=gameRecord(winner),index=a.findIndex(x=>x.gameId===gameId);if(index>=0)a[index]=record;else a.unshift(record);localStorage.setItem(ARCHIVE_KEY,JSON.stringify(a));archiveWarning='';return true}catch(e){archiveWarning='บันทึกประวัติไม่ได้ · โปรด Export เกมนี้ก่อนเริ่มใหม่';return false}
+}
+function removeCurrentArchive(){try{const a=readArchive().filter(x=>x.gameId!==gameId);localStorage.setItem(ARCHIVE_KEY,JSON.stringify(a))}catch(e){archiveWarning='อัปเดตประวัติไม่ได้'}}
+function endGame(winner){
+ if(!gameStarted||isFinished()||phase!=='day'||engine.pendingHunters.length||!['v','w','i','draw'].includes(winner))return;
+ if(!confirm('ยืนยันจบเกม: '+WINNERS[winner]+'?'))return;
+ snap();pauseTimer();engine.winner=winner;engine.finishedAt=Date.now();log('จบเกม · '+WINNERS[winner],'🏁',{kind:'winner',winner});const ok=archiveCurrent(winner);if(!ok)alert(archiveWarning||'บันทึกประวัติไม่ได้');render()
+}
+function startFresh(){
+ if(gameStarted){if(!confirm(isFinished()?'เริ่มเกมใหม่โดยคงประวัติ รายชื่อ และชุดการ์ด?':'ยุติเกมปัจจุบัน เก็บไว้ในประวัติ แล้วเริ่มใหม่?'))return;
+ if(!archiveCurrent(engine.winner||'abandoned')){if(storageConflict){alert('มีการแก้ไขจากอีกแท็บ กรุณารีเฟรชก่อน');return}if(!confirm((archiveWarning||'บันทึกประวัติไม่ได้')+' · ต้องการเริ่มใหม่โดยไม่บันทึกประวัติหรือไม่?'))return}
+ }else if(!confirm('เริ่มตั้งค่าเกมใหม่โดยเก็บรายชื่อและชุดการ์ดเดิม?'))return;
+ reset(players.map(p=>p.n))
+}
+function exportJson(record,name){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderHistory(){
+ const a=readArchive(),stats={v:0,w:0,i:0,draw:0,abandoned:0};a.forEach(x=>{if(Object.hasOwn(stats,x.winner))stats[x.winner]++});
+ $('historyStats').innerHTML='<b>ประวัติ '+a.length+' เกม</b><p>🟢 '+stats.v+' · 🔴 '+stats.w+' · 🟣 '+stats.i+' · เสมอ '+stats.draw+' · ยุติ '+stats.abandoned+'</p>'+(archiveWarning?'<p class="engine-warning">'+safe(archiveWarning)+'</p>':'');
+ $('historyList').innerHTML=a.map((x,i)=>'<div class="archive-card"><b>'+safe(WINNERS[x.winner]||'เกม')+' · '+safe(WWRules.profile(x.version).label)+'</b><small>'+safe(new Date(x.finishedAt).toLocaleString('th-TH'))+' · '+x.players.length+' คน · '+x.round+' คืน</small><div class="actions"><button data-history="'+i+'">ดูเหตุการณ์</button><button data-export-game="'+i+'">Export</button></div></div>').join('')||'<p class="muted">ประวัติจะปรากฏเมื่อจบเกมหรือเริ่มเกมใหม่</p>';
+ const record=archiveSelection?a.find(x=>x.gameId===archiveSelection):null;
+ $('historyTitle').textContent=record?'เหตุการณ์: '+(WINNERS[record.winner]||'เกม'):'เหตุการณ์เกมปัจจุบัน';$('currentHistory').classList.toggle('hidden',!record);
+ $('historyEvents').innerHTML=(record?.events||events).slice().reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>'
+}
+function renderDeckRows(){
+ const query=roleSearch.trim().toLowerCase();
+ $('deck').innerHTML=deck.map((r,i)=>{
+  const info=WWRules.roleFor(selectedVersion,r[0]),desc=r[6]||info?.desc||'กำหนดความสามารถเอง',matches=!query||(r[0]+' '+(info?.english||'')+' '+desc).toLowerCase().includes(query);
+  if(!matches||roleFilter==='used'&&r[3]===0||['v','w','i'].includes(roleFilter)&&r[1]!==roleFilter)return '';
+  const scoreLabel=selectedVersion==='pact'&&!r[5]&&!r[2]?'':!info?.verified&&!r[5]&&!r[2]?' · ยังไม่มีคะแนน':' ('+signed(r[2])+')';
+  const mode=selectedVersion==='custom'||!info||info.kind==='manual'?'Manual':info.kind==='passive'?'Passive':'Assisted';
+  return '<div class="setting-row"><div class="role-row-label"><b>'+safe(r[0])+(editScores?'':' <small>'+safe(scoreLabel)+'</small>')+'</b>'+teamTag(r[1])+'<small class="role-description">'+safe((info?.english?info.english+' · ':'')+mode+' · '+desc)+'</small></div>'+(editScores?'<select data-team-edit="'+i+'" class="score-input" aria-label="ฝ่าย '+safe(r[0])+'">'+['v','w','i'].map(t=>'<option value="'+t+'" '+(r[1]===t?'selected':'')+'>'+TEAM_LABEL[t]+'</option>').join('')+'</select><input type="number" class="score-input" aria-label="คะแนน '+safe(r[0])+'" data-score="'+i+'" value="'+r[2]+'">':'')+'<button data-deck="'+i+'" data-delta="-1" aria-label="ลดการ์ด '+safe(r[0])+'">−</button><span>'+r[3]+'</span><button data-deck="'+i+'" data-delta="1" aria-label="เพิ่มการ์ด '+safe(r[0])+'">+</button></div>'
+ }).join('')||'<p class="muted">ไม่พบบทตามตัวกรอง</p>';
+ const d=WWRules.deckStatus(selectedVersion,deck,players.length||getN());
+ $('deckTeamSummary').innerHTML=['v','w','i'].map(t=>teamTag(t,TEAM_LABEL[t]+' '+d.counts[t])).join('');
+ $('deckWarnings').textContent=[d.warning,d.manual?'บท Manual '+d.manual+' ใบ ต้องตรวจการ์ดจริง':null,d.unverified?'คะแนนบางบทเป็นค่าที่ผู้ใช้กำหนดหรือยังไม่ยืนยัน ห้ามตีความเป็นอัตราชนะ':null].filter(Boolean).join(' · ')
+}
+
+function reset(names=[]){deck=readDeckFor(selectedVersion);manualN=false;players=names.map(newPlayer);gameStarted=false;gameId=null;startedAt=null;resumeNotice=false;engine=WWRules.newState();archiveSelection=null;roleSearch='';roleFilter='all';finishPrompt=false;$('roleSearch').value='';$('roleFilter').value='all';step=0;round=1;phase='night';nightSteps=getNightSteps();events=[];undoStack=[];target=null;showRoles=true;filter='all';activeTab='setup';timerPreset=3;resetClock();render()}
+function snap(){undoStack.push(JSON.stringify({deck,players,events:[],eventCount:events.length,step,round,phase,target,engine}));if(undoStack.length>40)undoStack.shift()}
+function log(text,icon='✓',meta=null){events.push({text,icon,time:'คืน '+round+' · '+(phase==='night'?'กลางคืน':'กลางวัน'),...(meta?{meta}:{})})}
+function undo(){if(!undoStack.length)return;const x=JSON.parse(undoStack.pop());if(x.phase!==phase)pauseTimer();if(engine.winner&&!x.engine?.winner)removeCurrentArchive();const priorEvents=Number.isInteger(x.eventCount)?events.slice(0,x.eventCount):x.events;({deck,players,step,round,phase,target}=x);events=priorEvents;if(validEngine(x.engine))engine=x.engine;else repairEngineAfterRestore(null);render()}
 function changeTab(t){if(t==='game'&&!gameStarted){activeTab='setup';render();rosterNotice('เพิ่มผู้เล่น จัดการ์ด และกดเริ่มคุมเกมก่อนนะ');window.scrollTo({top:0,behavior:'instant'});return}activeTab=t;render();window.scrollTo({top:0,behavior:'instant'})}
-function eventHTML(e){return '<div class="event"><div class="glyph">'+safe(e.icon)+'</div><div><b>'+safe(e.text)+'</b><small>'+safe(e.time)+'</small></div></div>'}
-function render(){nightSteps=getNightSteps();step=Math.min(step,nightSteps.length-1);$('activeVersion').textContent=presets[selectedVersion].label;$('versionSelect').value=selectedVersion;$('versionDesc').textContent=presets[selectedVersion].desc;document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));['setup','game','board','history'].forEach(t=>$(t).classList.toggle('hidden',t!==activeTab));const alive=players.filter(p=>!p.dead),wolves=alive.filter(isWolf).length,town=alive.filter(p=>role(p)?.[1]==='v').length;$('count').textContent=players.length;$('alive').textContent=alive.length;$('wolves').textContent=showRoles?wolves:'••';$('town').textContent=showRoles?town:'••';$('hideRoles').textContent=showRoles?'ซ่อนบท':'แสดงบท';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));$('players').innerHTML=players.map((p,i)=>({p,i})).filter(({p})=>filter==='all'||(filter==='alive'?!p.dead:p.dead)).map(({p,i})=>'<button class="player '+(p.dead?'dead ':'')+(showRoles&&isWolf(p)?'wolf':'')+'" data-detail="'+i+'"><span class="avatar">'+(p.dead?'×':String(i+1).padStart(2,'0'))+'</span><span class="name"><b>'+safe(p.n)+'</b><span class="role-line"><small>'+safe(showRoles?(p.role||'ยังไม่มีบท'):(p.dead?'ออกจากเกม':'ยังรอด'))+'</small>'+(showRoles?teamTag(role(p)?.[1]):'')+'</span></span><span class="muted">'+(p.dead?'ตาย':'●')+'</span></button>').join('')||'<p class="muted">ไม่มีผู้เล่นในกลุ่มนี้</p>';document.querySelectorAll('[data-phase]').forEach(b=>b.classList.toggle('active',b.dataset.phase===phase));document.body.classList.toggle('night-active',activeTab==='game'&&phase==='night');$('nightPanel').classList.toggle('hidden',phase!=='night');$('dayPanel').classList.toggle('hidden',phase!=='day');$('stepsCard').classList.toggle('hidden',phase!=='night');let [r,c]=nightSteps[step];$('round').textContent='คืนที่ '+round;$('stepNo').textContent=(step+1)+' / '+nightSteps.length+' ขั้นตอน';$('progress').style.width=(step/nightSteps.length*100)+'%';$('roleTitle').textContent=r;$('nightRoleTeam').innerHTML=r==='ทุกคน'?'':teamTag(r==='มนุษย์หมาป่า'?'w':teamForRole(r));$('cue').textContent=c;$('actors').textContent=r==='ทุกคน'?'ทุกคน':showRoles?(players.filter(p=>p.role===r||(r==='มนุษย์หมาป่า'&&['มนุษย์หมาป่าขาว','ลูกหมาป่า (Wolf Cub)'].includes(p.role))).map(p=>p.n+(p.dead?' (ตาย)':'')).join(', ')||'ไม่มีบทนี้'):'ซ่อนไว้';$('targetsWrap').classList.toggle('hidden',r==='ทุกคน');$('targets').innerHTML=players.map((p,i)=>p.dead?'':'<button data-target="'+i+'" class="'+(target===i?'selected':'')+'">'+safe(p.n)+'</button>').join('');$('next').textContent=step===nightSteps.length-1?'เริ่มกลางวัน':'ยืนยันและไปบทถัดไป';$('back').disabled=step===0;$('completed').textContent=step+' เสร็จแล้ว';$('steps').innerHTML=nightSteps.map((s,i)=>'<div class="step '+(i<step?'done':i===step?'now':'')+'"><i>'+(i<step?'✓':i+1)+'</i><span>'+safe(s[0]==='ทุกคน'?(i===0?'ทุกคนหลับตา':'ประกาศผู้ตาย'):s[0])+'</span></div>').join('');$('events').innerHTML=events.slice(-4).reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>';$('historyEvents').innerHTML=events.slice().reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>';$('undo').disabled=!undoStack.length;document.querySelectorAll('[data-undo]').forEach(b=>b.disabled=!undoStack.length);$('dayRound').textContent='วันที่ '+round;$('votes').innerHTML=players.map((p,i)=>p.dead?'':'<div class="vote-row"><b>'+safe(p.n)+'</b><button data-vote="'+i+'" data-delta="-1" aria-label="ลดโหวต">−</button><span>'+p.vote+'</span><button data-vote="'+i+'" data-delta="1" aria-label="เพิ่มโหวต">+</button></div>').join('');$('totalVotes').textContent=players.reduce((a,p)=>a+p.vote,0)+' โหวต';let ready=players.every(p=>p.role);$('state').textContent='ตรวจผลตามกติกา';$('statusText').textContent='ผู้เล่นยังรอด '+alive.length+' คน'+(showRoles&&alive.some(p=>role(p)?.[1]==='i')?' · ฝ่ายอิสระ '+alive.filter(p=>role(p)?.[1]==='i').length:'')+' · '+(phase==='night'?'กลางคืน':'กลางวัน')+' · คืน '+round;renderSetup();lockSetup();renderTime()}
-function renderSetup(){const n=deck.reduce((a,r)=>a+r[3],0);$('deckCount').textContent=n+' ใบ';$('deck').innerHTML=deck.map((r,i)=>'<div class="setting-row"><div class="role-row-label"><b>'+safe(r[0])+(editScores?'':(selectedVersion==='pact'&&r[2]===0?'':' <small>('+signed(r[2])+')</small>'))+'</b>'+teamTag(r[1])+'</div>'+(editScores?'<input type="number" class="score-input" aria-label="คะแนน '+safe(r[0])+'" data-score="'+i+'" value="'+r[2]+'">':'')+'<button data-deck="'+i+'" data-delta="-1">−</button><span>'+r[3]+'</span><button data-deck="'+i+'" data-delta="1">+</button></div>').join('');$('balance').textContent=selectedVersion==='pact'?'The Pact ไม่มีคะแนนทางการ หากกำหนดเองให้ถือเป็น Custom':'คะแนนเป็นค่าประเมินจากการ์ด ไม่ใช่เปอร์เซ็นต์โอกาสชนะ';$('setupPlayers').innerHTML=players.map((p,i)=>'<div class="setting-row"><div class="role-row-label"><b>'+safe(p.n)+'</b>'+(showRoles?teamTag(role(p)?.[1]):'')+'</div><select data-role="'+i+'"><option value="">เลือกบท</option>'+deck.map(r=>'<option '+(p.role===r[0]?'selected':'')+'>'+safe(r[0])+'</option>').join('')+'</select><button data-remove="'+i+'">×</button></div>').join('');$('assigned').textContent=players.length+' คน';$('readyCount').textContent=players.filter(p=>p.role).length+'/'+players.length+' แจกบท';if(!players.length)$('setupPlayers').innerHTML='<div class="empty-roster"><b>ยังไม่มีรายชื่อ</b><br><small>เพิ่มชื่อคนแรก หรือวางรายชื่อกลุ่มเพื่อนด้านบน</small></div>';$('clearRoster').disabled=!players.length;renderGroups();refreshBuilder();const over=deck.some(r=>players.filter(p=>p.role===r[0]).length>r[3]);const ok=n===players.length&&players.length>=1;$('setupWarning').textContent=!players.length?'เพิ่มผู้เล่นก่อนเริ่มเกม':!ok?'จำนวนการ์ดและผู้เล่นไม่ตรงกัน':over?'มีบทที่แจกเกินจำนวนการ์ด':!players.every(p=>p.role)?'ยังแจกบทไม่ครบ':players.length<5?'ต่ำกว่าขนาดเกมมาตรฐาน · ใช้กติกา Custom เท่านั้น':'พร้อมเริ่มเกม';$('setupWarning').className=ok&&!over&&players.length>=5&&players.every(p=>p.role)?'tag green':'notice';$('deal').disabled=!ok;$('play').disabled=!gameStarted&&(!ok||over||!players.every(p=>p.role));$('play').textContent=gameStarted?'กลับไปคุมเกม':'เริ่มคุมเกม';if(gameStarted)$('setupWarning').textContent='เกมกำลังดำเนินอยู่ · กลับไปคุมเกมได้เลย'}
+function eventHTML(e){if(!showRoles&&!['dawn','vote','winner'].includes(e.meta?.kind)&&!/^เริ่มเกม|^เริ่มคืน|^ไม่มีการประหาร/.test(e.text))return '<div class="event"><div class="glyph">•</div><div><b>เหตุการณ์ลับ</b><small>'+safe(e.time)+'</small></div></div>';return '<div class="event"><div class="glyph">'+safe(e.icon)+'</div><div><b>'+safe(e.text)+'</b><small>'+safe(e.time)+'</small></div></div>'}
+function render(){
+ nightSteps=getNightSteps();step=Math.min(step,nightSteps.length-1);
+ $('activeVersion').textContent=presets[selectedVersion].label;$('versionSelect').value=selectedVersion;$('versionDesc').textContent=presets[selectedVersion].desc;
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));['setup','game','board','history'].forEach(t=>$(t).classList.toggle('hidden',t!==activeTab));
+ const alive=alivePlayers(),wolves=alive.filter(isWolf).length,town=alive.filter(p=>actualTeam(p)==='v').length;
+ $('count').textContent=players.length;$('alive').textContent=alive.length;$('wolves').textContent=showRoles?wolves:'••';$('town').textContent=showRoles?town:'••';$('hideRoles').textContent=showRoles?'ซ่อนบท':'แสดงบท';
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ $('players').innerHTML=players.map((p,i)=>({p,i})).filter(({p})=>filter==='all'||(filter==='alive'?!p.dead:p.dead)).map(({p,i})=>'<button class="player '+(p.dead?'dead ':'')+'" data-detail="'+i+'"><span class="avatar">'+(p.dead?'×':String(i+1).padStart(2,'0'))+'</span><span class="name"><b>'+safe(p.n)+'</b><span class="role-line"><small>'+safe(showRoles?(p.role||'ยังไม่มีบท'):(p.dead?'ออกจากเกม':'ยังรอด'))+'</small>'+(showRoles&&p.role?teamTag(actualTeam(p)):'')+'</span></span><span class="muted">'+(p.dead?'ตาย':'●')+'</span></button>').join('')||'<p class="muted">ไม่มีผู้เล่นในกลุ่มนี้</p>';
+ document.querySelectorAll('[data-phase]').forEach(b=>{b.classList.toggle('active',b.dataset.phase===phase);b.disabled=b.dataset.phase!==phase||isFinished()});
+ document.body.classList.toggle('night-active',activeTab==='game'&&phase==='night'&&!isFinished());
+ $('nightPanel').classList.toggle('hidden',phase!=='night'||isFinished());$('stepsCard').classList.toggle('hidden',phase!=='night'||isFinished());
+ if(gameStarted&&phase==='night'&&!isFinished())renderNightUI();
+ $('completed').textContent=step+' เสร็จแล้ว';$('steps').innerHTML=nightSteps.map((s,i)=>'<div class="step '+(i<step?'done':i===step?'now':'')+'"><i>'+(i<step?'✓':i+1)+'</i><span class="step-label">'+safe(s.role)+'</span>'+(gameStarted&&step===0&&i>0&&i<nightSteps.length-1&&(s.kind==='manual'||engine.manualNight||selectedVersion==='custom')?'<button class="quiet step-move" data-move-step="'+i+'" data-move-delta="-1" aria-label="เลื่อนขึ้น" '+(i===1?'disabled':'')+'>↑</button><button class="quiet step-move" data-move-step="'+i+'" data-move-delta="1" aria-label="เลื่อนลง" '+(i===nightSteps.length-2?'disabled':'')+'>↓</button>':'')+'</div>').join('');
+ $('events').innerHTML=events.slice(-4).reverse().map(eventHTML).join('')||'<p class="muted">ยังไม่มีเหตุการณ์</p>';
+ $('undo').disabled=!undoStack.length;document.querySelectorAll('[data-undo]').forEach(b=>b.disabled=!undoStack.length);
+ $('state').textContent=isFinished()?'จบเกม':'กำลังเล่น';$('statusText').textContent='ยังรอด '+alive.length+' คน · '+(phase==='night'?'กลางคืน':'กลางวัน')+' · คืน '+round;
+ renderDayUI();if(activeTab==='history')renderHistory();if(activeTab==='setup'){renderSetup();lockSetup()}else $('resumeGame').classList.toggle('hidden',!gameStarted||activeTab==='game');renderTime()
+}
+function renderSetup(){
+ const n=deck.reduce((a,r)=>a+r[3],0);$('deckCount').textContent=n+' ใบ';renderDeckRows();
+ $('balance').textContent=selectedVersion==='pact'?'The Pact ไม่มีคะแนนทางการ; หากกำหนดเองให้ถือเป็น Custom':'คะแนนเป็นค่าประเมินจากการ์ด ไม่ใช่เปอร์เซ็นต์โอกาสชนะ';
+ $('setupPlayers').innerHTML=players.map((p,i)=>'<div class="setting-row"><div class="role-row-label"><b>'+safe(p.n)+'</b>'+(showRoles&&p.role?teamTag(actualTeam(p)):'')+'</div><select data-role="'+i+'"><option value="">เลือกบท</option>'+deck.filter(r=>r[3]>0||p.role===r[0]).map(r=>'<option '+(p.role===r[0]?'selected':'')+'>'+safe(r[0])+'</option>').join('')+'</select><button data-remove="'+i+'" aria-label="ลบผู้เล่น">×</button></div>').join('');
+ $('assigned').textContent=players.length+' คน';$('readyCount').textContent=players.filter(p=>p.role).length+'/'+players.length+' แจกบท';if(!players.length)$('setupPlayers').innerHTML='<div class="empty-roster"><b>ยังไม่มีรายชื่อ</b><br><small>เพิ่มชื่อคนแรก หรือวางรายชื่อกลุ่มเพื่อนด้านบน</small></div>';
+ $('clearRoster').disabled=!players.length;renderGroups();refreshBuilder();
+ const over=deck.some(r=>players.filter(p=>p.role===r[0]).length>r[3]),ok=n===players.length&&players.length>=1;
+ $('setupWarning').textContent=!players.length?'เพิ่มผู้เล่นก่อนเริ่มเกม':!ok?'จำนวนการ์ดและผู้เล่นไม่ตรงกัน':over?'มีบทที่แจกเกินจำนวนการ์ด':!players.every(p=>p.role)?'ยังแจกบทไม่ครบ':players.length<5?'ต่ำกว่าขนาดเกมมาตรฐาน · ใช้กติกา Custom เท่านั้น':'พร้อมเริ่มเกม';
+ $('setupWarning').className=ok&&!over&&players.length>=5&&players.every(p=>p.role)?'tag green':'notice';$('deal').disabled=!ok;$('play').disabled=!gameStarted&&(!ok||over||!players.every(p=>p.role));$('play').textContent=gameStarted?'กลับไปคุมเกม':'เริ่มคุมเกม';if(gameStarted)$('setupWarning').textContent=isFinished()?'เกมจบแล้ว · กดปุ่มเริ่มใหม่เมื่อต้องการเล่นอีกครั้ง':'เกมกำลังดำเนินอยู่ · กลับไปคุมเกมได้เลย';
+ const cfg=WWRules.profile(selectedVersion);$('firstNightKill').checked=engine.firstKill??cfg.firstKill;$('guardAll').checked=engine.guardAll??cfg.guardAll;$('manualNightMode').checked=selectedVersion==='custom'||engine.manualNight;$('profileNotice').textContent='คลังอ้างอิง '+cfg.roles.length+' บท · ตรวจการ์ดจริงและคำอธิบาย Manual เมื่อฉบับพิมพ์ต่างกัน';$('profileSource').href=cfg.source;$('profileSource').classList.toggle('hidden',!cfg.source);
+}
 function renderTime(){refreshClock();$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');$('startTimer').textContent=tick?'หยุดชั่วคราว':'เริ่มจับเวลา';document.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('active',Number(x.dataset.min)===timerPreset));persistGame()}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.nudge!==undefined){if(gameStarted)return;manualN=true;recommendN=Math.max(1,Math.min(30,getN()+Number(d.nudge)));refreshBuilder();persistGame()}else if(d.level){if(gameStarted)return;recommendLevel=d.level;refreshBuilder();persistGame()}else if(d.undo!==undefined)undo();else if(d.tab||d.tabLink)changeTab(d.tab||d.tabLink);else if(d.filter){filter=d.filter;render()}else if(d.phase){if(d.phase!==phase){pauseTimer();phase=d.phase}render()}else if(d.detail!==undefined){detailIndex=+d.detail;const p=players[detailIndex];$('detailName').textContent=p.n;$('detailRole').textContent=showRoles?(p.role||'ยังไม่มีบท'):'บทถูกซ่อน';$('detailRoleTeam').innerHTML=showRoles?teamTag(role(p)?.[1]):'';$('toggleDead').textContent=p.dead?'ให้กลับเข้ารอบ':'ออกจากเกม';$('detail').showModal()}else if(d.target!==undefined){target=+d.target;render()}else if(d.vote!==undefined){const p=players[+d.vote];if(!gameStarted||!p||p.dead)return;const n=Math.max(0,p.vote+ +d.delta);if(n!==p.vote){snap();p.vote=n;render()}}else if(d.deck!==undefined){if(gameStarted)return;deck[+d.deck][3]=Math.max(0,Math.min(75,deck[+d.deck][3]+ +d.delta));rememberDeck();render()}else if(d.remove!==undefined){if(gameStarted)return;players.splice(+d.remove,1);rememberRoster();render()}else if(d.min){timerPreset=+d.min;resetClock();renderTime()}});
-document.addEventListener('change',e=>{if(e.target.id==='recommendN'){if(gameStarted)return;manualN=true;recommendN=Math.max(1,Math.min(30,Math.trunc(Number(e.target.value)||1)));refreshBuilder();persistGame();return}if(e.target.dataset.score!==undefined){if(gameStarted)return;deck[+e.target.dataset.score][2]=Math.max(-100,Math.min(100,Math.trunc(Number(e.target.value)||0)));rememberDeck();render();return}if(e.target.id==='versionSelect'){setVersion(e.target.value);return}if(e.target.id==='groupSelect'){const en=!!e.target.value;$('loadGroup').disabled=gameStarted||!en;$('deleteGroup').disabled=!en;return}if(e.target.dataset.role!==undefined){if(gameStarted)return;players[+e.target.dataset.role].role=e.target.value;render()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.nudge!==undefined){if(gameStarted)return;manualN=true;recommendN=Math.max(1,Math.min(30,getN()+Number(d.nudge)));refreshBuilder();persistGame()}
+ else if(d.level){if(gameStarted)return;recommendLevel=d.level;refreshBuilder();persistGame()}
+ else if(d.undo!==undefined)undo();
+ else if(d.tab||d.tabLink)changeTab(d.tab||d.tabLink);
+ else if(d.filter){filter=d.filter;render()}
+ else if(d.phase){return}
+ else if(d.detail!==undefined){detailIndex=+d.detail;const p=players[detailIndex];if(!p)return;$('detailName').textContent=p.n;$('detailRole').textContent=showRoles?(p.role||'ยังไม่มีบท'):'บทถูกซ่อน';$('detailRoleTeam').innerHTML=showRoles&&p.role?teamTag(actualTeam(p)):'';$('toggleDead').textContent=p.dead?'ให้กลับเข้ารอบ':'ออกจากเกม';$('toggleDead').disabled=isFinished();$('teamChange').classList.toggle('hidden',!showRoles||!gameStarted||isFinished());$('overrideRole').innerHTML=deck.map(r=>'<option '+(r[0]===p.role?'selected':'')+'>'+safe(r[0])+'</option>').join('');$('overrideTeam').value=p.teamOverride||'';$('detail').showModal()}
+ else if(d.target!==undefined)onTarget(+d.target);
+ else if(d.moveStep!==undefined)moveNightStep(+d.moveStep,+d.moveDelta);
+ else if(d.dawn!==undefined)toggleDawn(+d.dawn);
+ else if(d.convert!==undefined)toggleConvert(+d.convert);
+ else if(d.hunter!==undefined)hunterAction(+d.hunter);
+ else if(d.winner!==undefined)endGame(d.winner);
+ else if(d.tie!==undefined)decideVote(+d.tie);
+ else if(d.vote!==undefined)voteChange(+d.vote,+d.delta);
+ else if(d.deck!==undefined){if(gameStarted)return;const r=deck[+d.deck];if(r){r[3]=Math.max(0,Math.min(75,r[3]+ +d.delta));rememberDeck();render()}}
+ else if(d.remove!==undefined){if(gameStarted)return;players.splice(+d.remove,1);rememberRoster();render()}
+ else if(d.min){timerPreset=+d.min;resetClock();renderTime()}
+ else if(d.history!==undefined){const x=readArchive()[+d.history];if(x){archiveSelection=x.gameId;renderHistory()}}
+ else if(d.exportGame!==undefined){const x=readArchive()[+d.exportGame];if(x)exportJson(x,'werewolf-game-'+x.gameId+'.json')}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;if(el.id==='recommendN'){if(gameStarted)return;manualN=true;recommendN=Math.max(1,Math.min(30,Math.trunc(Number(el.value)||1)));refreshBuilder();persistGame();return}
+ if(el.dataset.teamEdit!==undefined){if(gameStarted||!['v','w','i'].includes(el.value))return;deck[+el.dataset.teamEdit][1]=el.value;rememberDeck();render();return}
+ if(el.dataset.score!==undefined){if(gameStarted)return;const r=deck[+el.dataset.score];r[2]=Math.max(-100,Math.min(100,Math.trunc(Number(el.value)||0)));r[5]=true;rememberDeck();render();return}
+ if(el.id==='versionSelect'){setVersion(el.value);return}
+ if(el.id==='firstNightKill'){if(!gameStarted){engine.firstKill=el.checked;persistGame()}return}
+ if(el.id==='guardAll'){if(!gameStarted){engine.guardAll=el.checked;persistGame()}return}
+ if(el.id==='manualNightMode'){if(!gameStarted){engine.manualNight=el.checked;persistGame()}return}
+ if(el.id==='roleFilter'){roleFilter=el.value;renderDeckRows();lockSetup();return}
+ if(el.id==='groupSelect'){const en=!!el.value;$('loadGroup').disabled=gameStarted||!en;$('deleteGroup').disabled=!en;return}
+ if(el.dataset.role!==undefined){if(gameStarted)return;players[+el.dataset.role].role=el.value;render()}
+});
+$('roleSearch').oninput=e=>{roleSearch=e.target.value;renderDeckRows();lockSetup()};
 const THEME_KEY='ww-shark-theme-v6';
 const ICO=d=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const THEME_ICON={light:ICO('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21"/>'),dark:ICO('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>'),auto:ICO('<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v15"/>')};
 const sysDark=matchMedia('(prefers-color-scheme: dark)');let themePref='auto';try{const a=localStorage.getItem(THEME_KEY);if(THEME_ICON[a])themePref=a}catch(e){}
 function applyTheme(){document.documentElement.dataset.theme=themePref==='dark'||(themePref==='auto'&&sysDark.matches)?'dark':'light';const b=$('theme');b.innerHTML=THEME_ICON[themePref];const n={auto:'ธีม: ตามเครื่อง',light:'ธีม: สว่าง',dark:'ธีม: มืด'}[themePref];b.title=n+' · กดเพื่อเปลี่ยน';b.setAttribute('aria-label',n)}
 $('theme').onclick=()=>{const order=['auto','light','dark'];themePref=order[(order.indexOf(themePref)+1)%3];try{localStorage.setItem(THEME_KEY,themePref)}catch(e){}applyTheme()};sysDark.addEventListener('change',applyTheme);applyTheme();
-$('headerReset').onclick=()=>{if(confirm(gameStarted?'จบเกมปัจจุบันและล้างประวัติรอบนี้? รายชื่อและชุดการ์ดจะยังอยู่':'เริ่มเกมใหม่โดยเก็บรายชื่อและชุดการ์ดเดิม?'))reset(players.map(p=>p.n))};$('resumeGame').onclick=()=>changeTab('game');
-$('hideRoles').onclick=()=>{showRoles=!showRoles;render()};$('next').onclick=()=>{snap();log(nightSteps[step][0]+(target!==null?' · เลือก '+players[target].n:' · เสร็จแล้ว'));target=null;if(step<nightSteps.length-1)step++;else{phase='day';resetClock()}render()};$('back').onclick=()=>{if(step>0){snap();step--;target=null;render()}};$('undo').onclick=undo;$('toggleDead').onclick=()=>{snap();let p=players[detailIndex];p.dead=!p.dead;log(p.n+(p.dead?' ออกจากเกม':' กลับเข้ารอบ'),p.dead?'×':'♥');$('detail').close();render()};$('resetDemo').onclick=$('resetMobile').onclick=()=>{if(confirm('เริ่มเกมใหม่โดยเก็บรายชื่อเดิม?'))reset(players.map(p=>p.n))};$('startTimer').onclick=()=>{if(phase!=='day')return;if(tick)pauseTimer();else if(seconds>0){timerDeadline=Date.now()+seconds*1000;tick=setInterval(renderTime,250)}renderTime()};$('resetTimer').onclick=()=>{resetClock();renderTime()};$('clearVotes').onclick=()=>{if(players.some(p=>p.vote!==0)){snap();players.forEach(p=>p.vote=0);render()}};$('lynch').onclick=()=>{const a=players.filter(p=>!p.dead),m=Math.max(0,...a.map(p=>p.vote)),t=a.filter(p=>p.vote===m&&m>0);if(t.length!==1){alert(t.length?'คะแนนเสมอ ต้องตัดสินใจตามกติกา':'ยังไม่มีโหวต');return}if(confirm('ยืนยันให้ '+t[0].n+' ออกจากเกม?')){snap();t[0].dead=true;log('ประหาร '+t[0].n+' ('+m+' โหวต)','⚖');players.forEach(p=>p.vote=0);render()}};$('nextNight').onclick=()=>{snap();round++;step=0;phase='night';target=null;resetClock();players.forEach(p=>p.vote=0);log('เริ่มคืนที่ '+round,'🌙');render()};$('addPlayer').onclick=()=>{const n=$('newName').value.trim();if(n){addNames([n]);$('newName').value=''}};
+$('headerReset').onclick=startFresh;$('resumeGame').onclick=()=>changeTab('game');
+$('hideRoles').onclick=()=>{showRoles=!showRoles;render()};
+$('next').onclick=()=>advanceNight(false);$('skipStep').onclick=()=>advanceNight(true);$('back').onclick=backNight;$('undo').onclick=undo;
+$('toggleDead').onclick=()=>{if(isFinished()||!gameStarted)return;const p=players[detailIndex];if(!p)return;if(!confirm(p.dead?'ให้ '+p.n+' กลับเข้ารอบ?':'กำหนดให้ '+p.n+' ออกจากเกม?'))return;snap();if(p.dead){p.dead=false;engine.pendingHunters=engine.pendingHunters.filter(id=>id!==p.id);log(p.n+' กลับเข้ารอบ','♥')}else{const ids=WWRules.eliminate(selectedVersion,deck,players,round,engine,[p.id],'manual');log('Moderator กำหนดออกจากเกม: '+namesOf(ids),'×')} $('detail').close();render()};
+$('saveTeamOverride').onclick=()=>{if(!showRoles||!gameStarted||isFinished())return;const p=players[detailIndex],v=$('overrideTeam').value,newRole=$('overrideRole').value;if(!p||!['','v','w','i'].includes(v)||!deck.some(r=>r[0]===newRole))return;snap();if(p.role!==newRole){log('ปรับบท '+p.n+' จาก '+p.role+' เป็น '+newRole+' · ลำดับใหม่มีผลคืนถัดไป','↶');p.role=newRole}if(v)p.teamOverride=v;else delete p.teamOverride;log('ปรับฝ่าย '+p.n+' เป็น '+(v?TEAM_LABEL[v]:'ตามบทเดิม'),'↶');$('detail').close();render()};
+$('resetDemo').onclick=$('resetMobile').onclick=startFresh;
+$('startTimer').onclick=()=>{if(phase!=='day'||engine.pendingHunters.length||isFinished())return;if(tick)pauseTimer();else if(seconds>0){timerDeadline=Date.now()+seconds*1000;tick=setInterval(renderTime,1000)}renderTime()};
+$('resetTimer').onclick=()=>{resetClock();renderTime()};$('clearVotes').onclick=clearVotes;$('lynch').onclick=()=>decideVote();$('runoffVote').onclick=startRunoff;$('skipVote').onclick=skipVoting;$('nextNight').onclick=nextRound;$('skipHunter').onclick=()=>hunterAction(null);$('finishGame').onclick=()=>{finishPrompt=true;render()};
+$('currentHistory').onclick=()=>{archiveSelection=null;renderHistory()};
+$('addPlayer').onclick=()=>{const n=$('newName').value.trim();if(n){addNames([n]);$('newName').value=''}};
 $('newName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addPlayer').click()}};
 $('addBulk').onclick=()=>{addNames($('bulkNames').value.split(/[\n,;]+/));$('bulkNames').value=''};
 $('saveGroup').onclick=()=>{const n=$('groupName').value.trim();if(!n){rosterNotice('กรุณาตั้งชื่อกลุ่ม');return}if(Object.hasOwn(groups,n)&&!confirm('บันทึกทับกลุ่มนี้หรือไม่?'))return;groups[n]=players.map(p=>p.n);storeGroups();$('groupName').value='';renderGroups();$('groupSelect').value=n;$('loadGroup').disabled=gameStarted;$('deleteGroup').disabled=false;rosterNotice('บันทึกกลุ่ม '+n+' แล้ว')};
 $('loadGroup').onclick=()=>{const n=$('groupSelect').value;if(Object.hasOwn(groups,n))replaceRoster([...groups[n]])};
 $('deleteGroup').onclick=()=>{const n=$('groupSelect').value;if(Object.hasOwn(groups,n)&&confirm('ลบกลุ่ม '+n+' ที่บันทึกไว้?')){delete groups[n];storeGroups();renderGroups();rosterNotice('ลบกลุ่มเรียบร้อย รายชื่อปัจจุบันไม่เปลี่ยน')}};
 $('clearRoster').onclick=()=>{if(gameStarted)return;if(confirm('ล้างรายชื่อปัจจุบันทั้งหมด? กลุ่มที่บันทึกไว้จะยังอยู่')){reset();rememberRoster();rosterNotice('ล้างรายชื่อแล้ว')}};
-$('fitDeck').onclick=()=>{if(gameStarted)return;const rec=getRecommendation(getN(),recommendLevel);if(!rec)return;deck=rec.cards;players.forEach(p=>{p.role='';p.dead=false;p.vote=0});gameStarted=false;rememberDeck();render();rosterNotice('ใช้ชุดแนะนำ '+getN()+' ใบแล้ว')};
+$('fitDeck').onclick=()=>{if(gameStarted)return;const rec=getRecommendation(getN(),recommendLevel);if(!rec)return;deck=rec.cards;players.forEach(p=>{p.role='';p.dead=false;p.vote=0;delete p.teamOverride});gameStarted=false;rememberDeck();render();rosterNotice('ใช้ชุดแนะนำ '+getN()+' ใบแล้ว')};
 $('useRosterCount').onclick=()=>{if(gameStarted)return;manualN=false;recommendN=Math.min(players.length,30);refreshBuilder();persistGame()};
 $('editScores').onclick=()=>{if(gameStarted)return;editScores=!editScores;render()};
-$('addCustomRole').onclick=()=>{if(gameStarted)return;const n=$('customRoleName').value.trim(),t=$('customRoleTeam').value,v=Math.max(-100,Math.min(100,Math.trunc(Number($('customRoleScore').value)||0))),c=Math.max(0,Math.min(30,Math.trunc(Number($('customRoleCount').value)||0)));if(!n||deck.some(r=>r[0].toLowerCase()===n.toLowerCase())){$('customNotice').textContent='กรุณาใส่ชื่อบทที่ยังไม่มี';return}deck.push([n,t,v,c,true]);rememberDeck();$('customRoleName').value='';render();$('customNotice').textContent='เพิ่มบท '+n+' แล้ว'};
-$('deal').onclick=()=>{if(gameStarted)return;gameStarted=false;const d=deck.flatMap(r=>Array(r[3]).fill(r[0]));for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}players.forEach((p,i)=>{p.role=d[i];p.dead=false;p.vote=0});render()};$('play').onclick=()=>{if(gameStarted){changeTab('game');return}const total=deck.reduce((n,r)=>n+r[3],0);if(!players.length||total!==players.length||players.some(p=>!p.role)||deck.some(r=>players.filter(p=>p.role===r[0]).length>r[3]))return;if(players.length<5&&!confirm('ผู้เล่นต่ำกว่า 5 คน ใช้สำหรับกติกา Custom หรือทดลองเท่านั้น ยืนยันเริ่ม?'))return;gameStarted=true;gameId=uniqueId();startedAt=Date.now();resumeNotice=false;events=[];undoStack=[];resetClock();step=0;round=1;phase='night';target=null;log('เริ่มเกมใหม่','🌙');changeTab('game')};$('export').onclick=()=>{let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(events,null,2)],{type:'application/json'}));a.href=url;a.download='werewolf-demo-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};window.addEventListener('pagehide',saveBeforeLeave);window.addEventListener('storage',e=>{if(e.key===SESSION_KEY&&e.newValue!==savedRaw){storageConflict=true;setSaveStatus(false,'มีการแก้ไขจากอีกแท็บ · รีเฟรชเพื่อโหลดล่าสุด')}});
+$('addCustomRole').onclick=()=>{if(gameStarted)return;const n=$('customRoleName').value.trim(),t=$('customRoleTeam').value,v=Math.max(-100,Math.min(100,Math.trunc(Number($('customRoleScore').value)||0))),c=Math.max(0,Math.min(30,Math.trunc(Number($('customRoleCount').value)||0)));if(!n||deck.some(r=>r[0].toLowerCase()===n.toLowerCase())){$('customNotice').textContent='กรุณาใส่ชื่อบทที่ยังไม่มี';return}deck.push([n,t,v,c,true,true,$('customRoleDescription').value.trim(),$('customRoleWake').value]);rememberDeck();$('customRoleName').value='';$('customRoleDescription').value='';render();$('customNotice').textContent='เพิ่มบท '+n+' แล้ว'};
+$('deal').onclick=()=>{if(gameStarted)return;gameStarted=false;const d=deck.flatMap(r=>Array(r[3]).fill(r[0]));for(let i=d.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}players.forEach((p,i)=>{p.role=d[i];p.dead=false;p.vote=0;delete p.teamOverride});render()};$('play').onclick=()=>{if(gameStarted){changeTab('game');return}const total=deck.reduce((n,r)=>n+r[3],0);if(!players.length||total!==players.length||players.some(p=>!p.role)||deck.some(r=>players.filter(p=>p.role===r[0]).length>r[3]))return;if(players.length<5&&!confirm('ผู้เล่นต่ำกว่า 5 คน: ใช้ชุดเล็กหรือ Custom ตามกติกาของกลุ่ม ยืนยันเริ่ม?'))return;const ds=WWRules.deckStatus(selectedVersion,deck,players.length);if(players.length>=5&&ds.warning&&!confirm(ds.warning+' · ยืนยันเริ่มตามกติกากลุ่ม?'))return;const firstKill=$('firstNightKill').checked,guardAll=$('guardAll').checked,manualNight=$('manualNightMode').checked;engine=WWRules.newState();engine.firstKill=firstKill;engine.guardAll=guardAll;engine.manualNight=manualNight;players.forEach(p=>{p.initialRole=p.role});gameStarted=true;gameId=uniqueId();startedAt=Date.now();resumeNotice=false;events=[];undoStack=[];resetClock();step=0;round=1;phase='night';target=null;newNight();log('เริ่มเกมใหม่','🌙');changeTab('game')};$('export').onclick=()=>exportJson(gameRecord(),'werewolf-current-'+(gameId||'setup')+'.json');window.addEventListener('pagehide',saveBeforeLeave);window.addEventListener('storage',e=>{if(e.key===SESSION_KEY&&e.newValue!==savedRaw){storageConflict=true;setSaveStatus(false,'มีการแก้ไขจากอีกแท็บ · รีเฟรชเพื่อโหลดล่าสุด')}});
 if(restoreSession()){render()}else{reset(recallRoster());if(storageProblem)setSaveStatus(false,storageProblem)}
 </script></body></html>

@@ -1,5 +1,6 @@
 /* DOM/storage regression harness; run from any cwd: node tests/session.test.cjs */
 const fs = require('node:fs');
+const WWRules = require('../rules.js');
 const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
@@ -10,7 +11,7 @@ function launch(extra,m,failWrite=false){
  const doc={getElementById(id){if(!ids.has(id))throw Error('Missing id '+id);return els[id]??=el()},querySelectorAll(){return []},body:el(),documentElement:el(),addEventListener(n,f){listeners[n]=f}};
  const ls={getItem:k=>m.get(k)||null,setItem:(k,v)=>{if(failWrite)throw Error('quota');m.set(k,v)}};
  const win={scrollTo(){},addEventListener(n,f){listeners[n]=f}};
- return new Function('document','localStorage','matchMedia','structuredClone','clearInterval','setInterval','confirm','window','alert','listeners',code+'\nfunction assert(ok,msg){if(!ok)throw Error(msg)}\n'+extra)(doc,ls,()=>({matches:false,addEventListener(){}}),x=>JSON.parse(JSON.stringify(x)),()=>{},()=>1,()=>true,win,()=>{},listeners);
+ return new Function('WWRules','document','localStorage','matchMedia','structuredClone','clearInterval','setInterval','confirm','window','alert','listeners',code+'\nfunction assert(ok,msg){if(!ok)throw Error(msg)}\n'+extra )(WWRules,doc,ls,()=>({matches:false,addEventListener(){}}),x=>JSON.parse(JSON.stringify(x)),()=>{},()=>1,()=>true,win,()=>{},listeners);
 }
 const map=new Map([['ww-user-roster-v4',JSON.stringify(['Old A','Old B'])]]);
 const first=launch(`
